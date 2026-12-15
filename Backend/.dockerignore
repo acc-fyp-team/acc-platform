@@ -1,0 +1,5 @@
+# Build output and local files have no business inside the image.
+bin/
+obj/
+*.user
+appsettings.Development.json
