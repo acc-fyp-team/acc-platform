@@ -10,19 +10,29 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-const string DevCorsPolicy = "DevCors";
+const string CorsPolicy = "AccCors";
 
 builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// The React dev server runs on a different port, so the browser treats it as a
-// different site. Without this, every call from the web app would be blocked.
+// The web app runs on a different address from the API, so the browser treats it
+// as a different site and blocks the calls unless the API says they are allowed.
+// Locally that address is the Vite dev server; once deployed it is the hosted
+// web app. The list comes from configuration so the same code serves both:
+// a comma-separated value in Cors:AllowedOrigins, or the defaults below.
+var configuredOrigins = builder.Configuration["Cors:AllowedOrigins"];
+
+var allowedOrigins = string.IsNullOrWhiteSpace(configuredOrigins)
+    ? ["http://localhost:5173", "http://127.0.0.1:5173"]
+    : configuredOrigins
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(DevCorsPolicy, policy =>
-        policy.WithOrigins("http://localhost:5173", "http://127.0.0.1:5173")
+    options.AddPolicy(CorsPolicy, policy =>
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -65,29 +75,38 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Create the first admin account if the database has no users yet.
+// Bring the database up to date with the migrations in this build, then create
+// the first admin account if there are no users yet. On a fresh deployment the
+// database is empty, so without this there would be no tables and no way in.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
     await DbSeeder.SeedAdminAsync(db, app.Configuration);
 }
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference();   // browsable API docs at /scalar/v1
-}
+// Browsable API docs at /scalar/v1, and the raw description at /openapi/v1.json.
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 // CORS runs first so the browser's preflight check is answered.
-app.UseCors(DevCorsPolicy);
+app.UseCors(CorsPolicy);
 
-app.UseHttpsRedirection();
+// Only locally. In production the host terminates HTTPS at its own edge and
+// forwards plain HTTP to the container, so redirecting here would send the
+// caller round in a loop.
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Order matters: find out who the caller is, then check what they may do.
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// A plain endpoint the host can call to check that the app is alive.
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();
