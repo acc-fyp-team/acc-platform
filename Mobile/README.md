@@ -18,14 +18,14 @@ Edit `src/config/env.ts`:
 
 | Setting | Meaning |
 |---|---|
-| `API_PORT` | Port of the .NET API (`5112`, from Backend launchSettings.json http profile) |
-| `API_HOST` | `null` = auto-use the laptop running Expo (physical phone). Emulator: `'10.0.2.2'` |
-| `USE_MOCK` | `true` = fake responses, no server needed. Set `false` for the real API |
+| `API_BASE_URL` | Live API: `https://acc-fyp-api.onrender.com` (HTTPS, no port) |
+| `USE_MOCK` | `false` = live API. `true` = fake responses, no server needed |
+| `REQUEST_TIMEOUT_MS` | `90000`. The free server sleeps after 15 min and takes 50-60 s to wake |
 
-The API must listen on `0.0.0.0` over plain `http` for a phone to reach it, e.g.
-`dotnet run --urls http://0.0.0.0:<port>`.
+API docs (try every endpoint in the browser): https://acc-fyp-api.onrender.com/scalar/v1
 
-Quick check: open `http://<laptop-LAN-IP>:<port>/scalar/v1` in the phone browser.
+Only the administrator account exists for now. Other roles come with AA-02 in Sprint 2.
+The app talks to the production database: name test records like "Mobile test 1" and do not delete existing records.
 
 ## Mock logins (USE_MOCK = true)
 
@@ -34,18 +34,17 @@ Quick check: open `http://<laptop-LAN-IP>:<port>/scalar/v1` in the phone browser
 | demo | demo123 | Success (Manager, Salaries/Billing hidden) |
 | admin | admin123 | Success (Admin) |
 | inactive | any | 403 inactive account |
-| locked | any | 429 too many attempts |
 | other | any | 401 wrong username or password |
 
 ## Structure
 
 ```
 src/
-  config/env.ts        API base URL, port, mock switch
+  config/env.ts        API base URL, timeout, mock switch
   theme/               Colours, fonts, spacing (ACC Figma design system)
   api/client.ts        fetch wrapper: Bearer token, { message, code, field } errors,
-                       401 + "session_ended" -> sign out
-  api/auth.ts          login, refresh, ping, permissions
+                       any 401 on a request with a token -> sign out
+  api/auth.ts          login (one retry on timeout), permissions, health
   api/tokenStorage.ts  token in expo-secure-store
   api/mock.ts          fake responses
   auth/AuthContext.tsx session state, permission check can(module, action)
@@ -53,8 +52,10 @@ src/
   screens/             LoginScreen (PID19), HomeScreen (placeholder)
 ```
 
-## Rules followed (from the AA-01 / AA-02 contract)
+## Rules followed (live API, checked 15 Dec 2026)
 
 - Login by username; body `{ username, password, keepSignedIn }`.
+- No refresh, ping or session_ended: the token lasts 12 h (30 days with keepSignedIn), and any 401 means sign in again.
+- `GET /health` is called on app start to wake the server early.
 - Screens are shown by permission (`module` + `View` + `isAllowed`), never by role name.
 - Dates ISO 8601 UTC from the API, formatted on the client. Money is a plain number, Rs./Lac formatting on the client.

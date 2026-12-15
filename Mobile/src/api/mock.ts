@@ -1,12 +1,12 @@
-// Fake responses so the sign-in screen can be built and tested before the
-// real API is reachable. Turn off with USE_MOCK = false in src/config/env.ts.
+// Fake responses so screens can be built without the server.
+// Turn on with USE_MOCK = true in src/config/env.ts.
 //
-// Test usernames (any password except where noted):
+// Test usernames:
 //   demo      / demo123  -> success (Manager)
 //   admin     / admin123 -> success (Admin)
 //   inactive             -> 403 inactive account
-//   locked               -> 429 too many attempts
 //   anything else        -> 401 wrong username or password
+// (No 429 here: the live API has no rate limiting yet, that is AA-05.)
 
 import { ApiError, type LoginRequest, type LoginResponse, type Permission } from './types';
 
@@ -40,8 +40,8 @@ const USERS: Record<string, { password: string; user: LoginResponse }> = {
 export async function mockLogin(body: LoginRequest): Promise<LoginResponse> {
   await wait(700);
   const name = body.username.trim().toLowerCase();
-  if (name === 'inactive') throw new ApiError(403, { message: 'Your account is inactive. Contact your admin.' });
-  if (name === 'locked') throw new ApiError(429, { message: 'Too many attempts. Please try again later.' });
+  if (!name || !body.password) throw new ApiError(400, { message: 'Enter your username and password.' });
+  if (name === 'inactive') throw new ApiError(403, { message: 'This account is inactive.' });
   const entry = USERS[name];
   if (!entry || entry.password !== body.password) {
     throw new ApiError(401, { message: 'Invalid username or password.' });
@@ -61,9 +61,4 @@ export async function mockPermissions(userID: number): Promise<Permission[]> {
     isAllowed: !hidden.includes(module),
     requiresApproval: false,
   }));
-}
-
-export async function mockRefresh(current: LoginResponse): Promise<LoginResponse> {
-  await wait(200);
-  return current;
 }

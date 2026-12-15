@@ -13,7 +13,7 @@ export function setSessionEndedHandler(handler: SessionEndedHandler | null) {
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
-  /** false for the login call itself. */
+  /** false for the login call and /health. */
   auth?: boolean;
 }
 
@@ -23,10 +23,15 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = getToken();
-  if (auth && token) headers.Authorization = `Bearer ${token}`;
+  const sentToken = auth && !!token;
+  if (sentToken) headers.Authorization = `Bearer ${token}`;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, REQUEST_TIMEOUT_MS);
 
   let res: Response;
   try {
@@ -37,6 +42,12 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
       signal: controller.signal,
     });
   } catch {
+    if (timedOut) {
+      throw new ApiError(0, {
+        message: 'Server ne waqt par jawab nahi diya. Dobara koshish karein.',
+        code: 'timeout',
+      });
+    }
     throw new ApiError(0, {
       message: 'Server se connect nahi ho saka. Internet / Wi-Fi check karein.',
       code: 'network_error',
@@ -64,8 +75,10 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
         : { message: `Request failed (${res.status})` };
     const err = new ApiError(res.status, errBody);
 
-    // Contract rule: any 401 with code "session_ended" -> sign out.
-    if (res.status === 401 && err.code === 'session_ended' && onSessionEnded) {
+    // Live API rule: 401 on a request that carried a token = session over
+    // (expired, invalid or missing). Clear the token and go to Login.
+    // Login itself sends no token, so a wrong password never lands here.
+    if (res.status === 401 && sentToken && onSessionEnded) {
       onSessionEnded();
     }
     throw err;
