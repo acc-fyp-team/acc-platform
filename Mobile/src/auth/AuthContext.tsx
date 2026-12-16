@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setStatus('signedIn');
   }, []);
 
-  // Contract rule: 401 + code "session_ended" -> clear token, back to Login.
+  // Live API rule: any 401 on a request with a token -> clear token, back to Login.
   useEffect(() => {
     setSessionEndedHandler(() => {
       void reset('Your session has ended. Please sign in again.');
@@ -52,8 +52,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => setSessionEndedHandler(null);
   }, [reset]);
 
-  // On app start: restore a saved session and refresh the token.
+  // On app start: wake the server, then restore a saved session.
+  // There is no refresh endpoint: the saved token is valid for its whole life
+  // (12 h, or 30 days with keepSignedIn). Reading permissions checks it:
+  // 200 = still valid, 401 = expired -> back to Login.
   useEffect(() => {
+    void authApi.health().catch(() => undefined);
     (async () => {
       const saved = await loadSession();
       if (!saved) {
@@ -61,10 +65,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       try {
-        const fresh = await authApi.refresh(saved);
-        await finishSignIn(fresh);
+        await finishSignIn(saved);
       } catch (e) {
-        const offline = e instanceof ApiError && e.code === 'network_error';
+        if (e instanceof ApiError && e.status === 401) {
+          // client.ts already called the session-ended handler.
+          return;
+        }
+        const offline = e instanceof ApiError && (e.code === 'network_error' || e.code === 'timeout');
         await reset(offline ? 'Server se connect nahi ho saka. Dobara sign in karein.' : null);
       }
     })();

@@ -1,4 +1,4 @@
-// PID19 · Mobile Login (MS-01). Uses AA-01 / AA-02 contract.
+// PID19 · Mobile Login (MS-01). Uses the live API (acc-fyp-api.onrender.com).
 import React, { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -113,6 +113,11 @@ export function LoginScreen() {
             )}
 
             <Button title="Sign in" onPress={onSubmit} loading={loading} />
+            {loading && (
+              <Text style={styles.waitNote}>
+                Connecting to the server. The first time this can take up to a minute.
+              </Text>
+            )}
             <Button
               title="Forgot password?"
               variant="ghost"
@@ -122,7 +127,7 @@ export function LoginScreen() {
 
           {USE_MOCK && (
             <Text style={styles.mockNote}>
-              Mock mode: try demo / demo123, admin / admin123, inactive, locked
+              Mock mode: try demo / demo123, admin / admin123, inactive
             </Text>
           )}
         </ScrollView>
@@ -177,4 +182,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   mockNote: { ...type.label, textAlign: 'center' },
+  waitNote: { ...type.label, textAlign: 'center', color: colors.muted },
 });
