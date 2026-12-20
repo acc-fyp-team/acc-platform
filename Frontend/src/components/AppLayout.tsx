@@ -37,7 +37,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Management',
     items: [
-      { label: 'Users', icon: Users },
+      { label: 'Users', icon: Users, to: '/users' },
       { label: 'Clients', icon: UserPlus, to: '/clients' },
       { label: 'Employees', icon: User, to: '/employees' },
       { label: 'Materials', icon: Package },

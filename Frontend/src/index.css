@@ -110,3 +110,22 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 16px;
   }
 }
+
+/* The badge on your own account in the user list. Gold, and it breathes, so
+   an administrator can always pick their own row out at a glance. */
+@keyframes acc-gold-glow {
+  0%, 100% { box-shadow: 0 0 6px rgba(212, 160, 23, 0.4); }
+  50%      { box-shadow: 0 0 14px rgba(212, 160, 23, 0.7); }
+}
+
+.acc-badge-gold {
+  background: linear-gradient(135deg, #f5d576, #d4a017);
+  color: #fff;
+  animation: acc-gold-glow 2s ease-in-out infinite;
+}
+
+/* A finger has no hover, so controls that normally appear on hover have to be
+   visible from the start on a touch screen. */
+@media (hover: none) {
+  .acc-hover-only { opacity: 1 !important; }
+}

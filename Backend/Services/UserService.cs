@@ -8,6 +8,7 @@ namespace Backend.Services
     public class UserService : IUserService
     {
         private const int MinPasswordLength = 8;
+        private const string AdminRole = "Admin";
 
         private readonly IUserRepository _users;
 
@@ -31,7 +32,7 @@ namespace Backend.Services
                 return new UserResult(false, 400,
                     $"The password must be at least {MinPasswordLength} characters.", null);
 
-            var error = await ValidateAsync(dto.Username, dto.Email, dto.Role, null);
+            var error = await ValidateAsync(dto.Username, dto.Email, dto.Role, null, currentRole: null);
             if (error is not null)
                 return new UserResult(false, 400, error, null);
 
@@ -67,7 +68,7 @@ namespace Backend.Services
             if (user is null)
                 return new UserResult(false, 404, "User not found.", null);
 
-            var error = await ValidateAsync(dto.Username, dto.Email, dto.Role, id);
+            var error = await ValidateAsync(dto.Username, dto.Email, dto.Role, id, currentRole: user.Role);
             if (error is not null)
                 return new UserResult(false, 400, error, null);
 
@@ -109,10 +110,21 @@ namespace Backend.Services
         }
 
         // Shared checks for create and update.
-        private async Task<string?> ValidateAsync(string username, string email, string role, int? excludeId)
+        // currentRole is the role the user already has, so an administrator editing
+        // their own details is not blocked by the rule below; it is null on create.
+        private async Task<string?> ValidateAsync(
+            string username, string email, string role, int? excludeId, string? currentRole)
         {
             if (string.IsNullOrWhiteSpace(role))
                 return "A role is required.";
+
+            // Admin is the one role nobody can be given. It is created once, by the
+            // seeder, and it passes every permission check without any rows stored -
+            // so a second one would be a second unrestricted account, handed out
+            // through an ordinary form.
+            if (string.Equals(role.Trim(), AdminRole, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(currentRole, AdminRole, StringComparison.OrdinalIgnoreCase))
+                return "There can be only one Admin. Choose another role, for example Manager.";
 
             if (await _users.UsernameExistsAsync(username.Trim(), excludeId))
                 return "This username is already taken.";
