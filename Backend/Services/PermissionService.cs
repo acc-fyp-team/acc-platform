@@ -22,14 +22,15 @@ namespace Backend.Services
             var user = await _users.GetByIdAsync(userId);
 
             // An Admin is allowed everything and has no rows stored, so the full
-            // list is built here. Clients use this to decide which screens to show.
+            // list is built here from the catalogue. Each module contributes only
+            // its own actions. Clients use this to decide which screens to show.
             if (user is not null && string.Equals(user.Role, "Admin", StringComparison.OrdinalIgnoreCase))
             {
-                return (from module in PermissionCatalog.Modules
-                        from action in PermissionCatalog.Actions
+                return (from module in PermissionCatalog.AllModules
+                        from action in module.Actions
                         select new PermissionDto
                         {
-                            Module = module,
+                            Module = module.Key,
                             Action = action,
                             IsAllowed = true,
                             RequiresApproval = false
@@ -47,6 +48,19 @@ namespace Backend.Services
             }).ToList();
         }
 
+        public List<PermissionCatalogGroupDto> GetCatalog() =>
+            PermissionCatalog.Groups.Select(g => new PermissionCatalogGroupDto
+            {
+                Group = g.Name,
+                Modules = g.Modules.Select(m => new PermissionCatalogModuleDto
+                {
+                    Key = m.Key,
+                    Label = m.Label,
+                    Actions = m.Actions.ToList(),
+                    ApprovalActions = m.ApprovalActions.ToList()
+                }).ToList()
+            }).ToList();
+
         public async Task<bool> HasPermissionAsync(int userId, string module, string action)
         {
             var row = await _permissions.FindAsync(userId, module, action);
@@ -55,6 +69,15 @@ namespace Backend.Services
 
         public async Task SetPermissionAsync(SetPermissionDto dto)
         {
+            // Approval only means something on the actions the catalogue allows it
+            // for. Anywhere else the flag is dropped, so nothing is stored that no
+            // code will ever read.
+            var requiresApproval = dto.RequiresApproval &&
+                                   PermissionCatalog.CanRequireApproval(dto.Module, dto.Action);
+
+            // An action that is not allowed cannot be waiting for approval either.
+            if (!dto.IsAllowed) requiresApproval = false;
+
             var existing = await _permissions.FindAsync(dto.UserID, dto.Module, dto.Action);
 
             if (existing is null)
@@ -65,14 +88,14 @@ namespace Backend.Services
                     Module = dto.Module,
                     Action = dto.Action,
                     IsAllowed = dto.IsAllowed,
-                    RequiresApproval = dto.RequiresApproval,
+                    RequiresApproval = requiresApproval,
                     UpdatedAt = DateTime.UtcNow
                 });
             }
             else
             {
                 existing.IsAllowed = dto.IsAllowed;
-                existing.RequiresApproval = dto.RequiresApproval;
+                existing.RequiresApproval = requiresApproval;
                 existing.UpdatedAt = DateTime.UtcNow;
             }
 

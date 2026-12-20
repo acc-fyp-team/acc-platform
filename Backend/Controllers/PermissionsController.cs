@@ -21,6 +21,12 @@ namespace Backend.Controllers
             _service = service;
         }
 
+        // GET: /api/permissions/catalog
+        // The modules and actions that exist, grouped for the screen. Signed-in
+        // users can read it: it is the shape of the system, not anybody's access.
+        [HttpGet("catalog")]
+        public IActionResult GetCatalog() => Ok(_service.GetCatalog());
+
         // GET: /api/permissions/user/5
         // Users may read their own permissions (their menu needs them).
         // Admins may read anyone's.
@@ -43,11 +49,14 @@ namespace Backend.Controllers
         [AdminOnly]
         public async Task<IActionResult> Set([FromBody] SetPermissionDto dto)
         {
-            if (!PermissionCatalog.Modules.Contains(dto.Module))
+            // The module and the action are checked together, because an action is
+            // only real inside a module that offers it: "Attendance / Delete" is as
+            // wrong as a module that does not exist.
+            if (PermissionCatalog.FindModule(dto.Module) is null)
                 return BadRequest(new { message = "Unknown module.", field = "module" });
 
-            if (!PermissionCatalog.Actions.Contains(dto.Action))
-                return BadRequest(new { message = "Unknown action.", field = "action" });
+            if (!PermissionCatalog.IsValid(dto.Module, dto.Action))
+                return BadRequest(new { message = $"The {dto.Module} module has no {dto.Action} action.", field = "action" });
 
             await _service.SetPermissionAsync(dto);
             return Ok(new { message = "Permission updated." });
