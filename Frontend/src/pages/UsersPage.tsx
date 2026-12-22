@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  AlertTriangle,
   AtSign,
   Mail,
   Pencil,
@@ -10,17 +9,27 @@ import {
   UserCheck,
   Users as UsersIcon,
   UserX,
-  X,
 } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import UserFormModal, { type UserRecord } from '../components/UserFormModal'
+import {
+  Badge,
+  CloseButton,
+  ConfirmDelete,
+  DetailRow,
+  EmptyState,
+  InfoRow,
+  Overlay,
+  StatCards,
+  ToastBox,
+  initial,
+  type StatCard,
+  type Toast,
+} from '../components/ListUI'
 import { useAuth } from '../auth/AuthContext'
 import { api, errorMessage } from '../lib/api'
 
 type StatusFilter = 'All' | 'Active' | 'Inactive'
-type Toast = { text: string; tone: 'success' | 'warn' | 'error' }
-
-const initials = (name: string) => (name || 'U').charAt(0).toUpperCase()
 
 export default function UsersPage() {
   const { user: currentUser } = useAuth()
@@ -151,51 +160,20 @@ export default function UsersPage() {
     }
   }
 
-  const statCards = [
-    { key: 'All' as const, label: 'Total Users', value: stats.total, Icon: UsersIcon, tone: 'brand' },
-    { key: 'Active' as const, label: 'Active', value: stats.active, Icon: UserCheck, tone: 'success' },
-    { key: 'Inactive' as const, label: 'Inactive', value: stats.inactive, Icon: UserX, tone: 'error' },
+  const statCards: StatCard<StatusFilter>[] = [
+    { key: 'All', label: 'Total Users', value: stats.total, Icon: UsersIcon, tone: 'brand' },
+    { key: 'Active', label: 'Active', value: stats.active, Icon: UserCheck, tone: 'success' },
+    { key: 'Inactive', label: 'Inactive', value: stats.inactive, Icon: UserX, tone: 'error' },
   ]
-
-  const iconTone: Record<string, string> = {
-    brand: 'bg-brand-soft text-brand',
-    success: 'bg-success/12 text-success',
-    error: 'bg-error/10 text-error',
-  }
 
   return (
     <AppLayout title="User Management">
-      {/* Counters. Each one is also the status filter. */}
-      <div className="mb-[22px] grid grid-cols-3 gap-2.5 sm:gap-[18px]">
-        {statCards.map(({ key, label, value, Icon, tone }) => (
-          <button
-            key={key}
-            onClick={() => setStatusFilter(key)}
-            className={[
-              'flex flex-col items-center gap-2 rounded-card border-2 p-3.5 text-center transition',
-              'sm:flex-row sm:gap-4 sm:px-6 sm:py-5 sm:text-left',
-              'hover:-translate-y-0.5 hover:shadow-md',
-              statusFilter === key
-                ? 'border-brand bg-brand-soft'
-                : 'border-line bg-card',
-            ].join(' ')}
-          >
-            <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] sm:h-[52px] sm:w-[52px] sm:rounded-card ${iconTone[tone]}`}
-            >
-              <Icon className="h-[18px] w-[18px] sm:h-6 sm:w-6" />
-            </span>
-            <span>
-              <span className="block font-heading text-[22px] leading-none font-extrabold text-ink sm:text-[28px]">
-                {loading ? '' : value}
-              </span>
-              <span className="mt-0.5 block text-xs text-muted sm:mt-1 sm:text-[13.5px]">
-                {label}
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <StatCards
+        cards={statCards}
+        active={statusFilter}
+        onPick={setStatusFilter}
+        loading={loading}
+      />
 
       {/* Toolbar */}
       <div className="mb-6 flex flex-wrap items-stretch gap-3.5 sm:items-center">
@@ -245,19 +223,15 @@ export default function UsersPage() {
       {loading ? (
         <p className="py-16 text-center text-muted">Loading...</p>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center px-5 py-[70px] text-center">
-          <span className="mb-[18px] flex h-[72px] w-[72px] items-center justify-center rounded-card bg-page text-subtle">
-            <UsersIcon size={34} strokeWidth={1.5} />
-          </span>
-          <h3 className="mb-1.5 text-lg text-ink">
-            {users.length === 0 ? 'No users yet' : 'No users match your filters'}
-          </h3>
-          <p className="text-sm text-muted">
-            {users.length === 0
+        <EmptyState
+          Icon={UsersIcon}
+          title={users.length === 0 ? 'No users yet' : 'No users match your filters'}
+          text={
+            users.length === 0
               ? 'Add your first user to get started.'
-              : 'Try adjusting your search or filters.'}
-          </p>
-        </div>
+              : 'Try adjusting your search or filters.'
+          }
+        />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
           {filtered.map((u) => (
@@ -289,7 +263,7 @@ export default function UsersPage() {
                 {u.profilePicture ? (
                   <img src={u.profilePicture} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  initials(u.fullName)
+                  initial(u.fullName)
                 )}
               </div>
 
@@ -317,20 +291,14 @@ export default function UsersPage() {
       {detailUser && (
         <Overlay onClose={() => setDetailUser(null)}>
           <div className="relative w-full max-w-[460px] rounded-card bg-card px-7 pt-8 pb-7">
-            <button
-              onClick={() => setDetailUser(null)}
-              aria-label="Close"
-              className="absolute top-[18px] right-[18px] flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-page text-muted transition hover:bg-hover"
-            >
-              <X size={20} strokeWidth={2.5} />
-            </button>
+            <CloseButton onClick={() => setDetailUser(null)} />
 
             <div className="mb-[22px] text-center">
               <div className="mx-auto mb-3.5 flex h-[84px] w-[84px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-dark text-[32px] font-bold text-white">
                 {detailUser.profilePicture ? (
                   <img src={detailUser.profilePicture} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  initials(detailUser.fullName)
+                  initial(detailUser.fullName)
                 )}
               </div>
               <h3 className="mb-2.5 font-heading text-[21px] font-bold text-ink">
@@ -395,35 +363,15 @@ export default function UsersPage() {
         </Overlay>
       )}
 
-      {/* Delete confirmation */}
       {confirmDelete && (
-        <Overlay onClose={() => setConfirmDelete(null)}>
-          <div className="w-full max-w-[400px] rounded-card bg-card px-7 py-8 text-center">
-            <span className="mx-auto mb-[18px] flex h-16 w-16 items-center justify-center rounded-full bg-error/10 text-error">
-              <AlertTriangle size={30} />
-            </span>
-            <h3 className="mb-2.5 font-heading text-[19px] font-bold text-ink">Delete this user?</h3>
-            <p className="mb-6 text-sm leading-relaxed text-muted">
-              <strong className="text-ink">{confirmDelete.fullName}</strong> will be permanently
-              deleted, along with their permissions. This cannot be undone.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setConfirmDelete(null)}
-                className="flex-1 rounded-[10px] bg-page py-3 text-[14.5px] font-semibold text-muted transition hover:bg-hover"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => handleDelete(confirmDelete)}
-                disabled={busy}
-                className="flex-1 rounded-[10px] bg-error py-3 text-[14.5px] font-semibold text-white transition hover:brightness-90 disabled:opacity-60"
-              >
-                {busy ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </Overlay>
+        <ConfirmDelete
+          question="Delete this user?"
+          name={confirmDelete.fullName}
+          note="will be permanently deleted, along with their permissions. This cannot be undone."
+          busy={busy}
+          onCancel={() => setConfirmDelete(null)}
+          onConfirm={() => handleDelete(confirmDelete)}
+        />
       )}
 
       <UserFormModal
@@ -438,74 +386,8 @@ export default function UsersPage() {
         }}
       />
 
-      {toast && (
-        <div
-          className={[
-            'fixed right-6 bottom-6 z-[2000] rounded-[10px] px-[22px] py-3.5 text-sm font-semibold text-white shadow-lg',
-            toast.tone === 'success' ? 'bg-success' : toast.tone === 'warn' ? 'bg-muted' : 'bg-error',
-          ].join(' ')}
-        >
-          {toast.text}
-        </div>
-      )}
+      {toast && <ToastBox toast={toast} />}
     </AppLayout>
   )
 }
 
-// ---------------------------------------------------------------- pieces
-
-function Overlay({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[1500] flex items-center justify-center bg-black/50 p-5"
-    >
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[460px]">
-        {children}
-      </div>
-    </div>
-  )
-}
-
-function Badge({
-  children,
-  tone,
-  gold,
-}: {
-  children: React.ReactNode
-  tone?: 'success' | 'error'
-  gold?: boolean
-}) {
-  const base =
-    'rounded-full px-3 py-[3px] text-[11px] font-bold tracking-[0.4px] uppercase'
-
-  if (gold) return <span className={`${base} acc-badge-gold`}>{children}</span>
-
-  const tones = {
-    success: 'bg-success/12 text-success',
-    error: 'bg-error/10 text-error',
-    default: 'bg-brand-soft text-brand',
-  }
-
-  return <span className={`${base} ${tones[tone ?? 'default']}`}>{children}</span>
-}
-
-function InfoRow({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-center gap-2 text-[13px] break-all text-muted">
-      <span className="shrink-0 text-brand">{icon}</span>
-      {children}
-    </div>
-  )
-}
-
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-[3px] border-b border-line py-[11px] last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-      <span className="shrink-0 text-xs font-semibold tracking-[0.5px] text-muted uppercase">
-        {label}
-      </span>
-      <strong className="text-sm font-medium break-all text-ink sm:text-right">{children}</strong>
-    </div>
-  )
-}
