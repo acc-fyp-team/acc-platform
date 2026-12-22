@@ -5,6 +5,8 @@ import DashboardPage from './pages/DashboardPage'
 import ClientsPage from './pages/ClientsPage'
 import EmployeesPage from './pages/EmployeesPage'
 import UsersPage from './pages/UsersPage'
+import ControlUnitPage from './pages/ControlUnitPage'
+import ManageAccessPage from './pages/ManageAccessPage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -27,6 +29,24 @@ export default function App() {
         element={
           <ProtectedRoute>
             <UsersPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/control-unit"
+        element={
+          <ProtectedRoute>
+            <ControlUnitPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/control-unit/:userId"
+        element={
+          <ProtectedRoute>
+            <ManageAccessPage />
           </ProtectedRoute>
         }
       />
