@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
-  CalendarDays,
   MapPin,
   Pause,
   Pencil,
