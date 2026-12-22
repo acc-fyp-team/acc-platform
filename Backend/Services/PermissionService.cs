@@ -61,6 +61,11 @@ namespace Backend.Services
                 }).ToList()
             }).ToList();
 
+        // Admins hold no stored rows, so they are simply absent from this map and
+        // the Control Unit list leaves them out anyway.
+        public Task<Dictionary<int, int>> GetModuleCountsAsync() =>
+            _permissions.GetViewCountsAsync();
+
         public async Task<bool> HasPermissionAsync(int userId, string module, string action)
         {
             var row = await _permissions.FindAsync(userId, module, action);
