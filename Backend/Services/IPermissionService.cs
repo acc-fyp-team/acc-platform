@@ -16,6 +16,10 @@ namespace Backend.Services
         // Used by [RequirePermission] to guard an endpoint.
         Task<bool> HasPermissionAsync(int userId, string module, string action);
 
+        // True when this user may do the action, but only once someone else has
+        // approved it. The module's own endpoint asks this before acting.
+        Task<bool> RequiresApprovalAsync(int userId, string module, string action);
+
         // Admin grants or removes one permission.
         Task SetPermissionAsync(SetPermissionDto dto);
     }
