@@ -27,6 +27,15 @@ namespace Backend.Controllers
         [HttpGet("catalog")]
         public IActionResult GetCatalog() => Ok(_service.GetCatalog());
 
+        // GET: /api/permissions/counts
+        // How many modules each user can open, as a userId -> count map. The
+        // Control Unit list needs it for every user at once, so this is one call
+        // instead of one per user. Admin only: it describes other people's access.
+        [HttpGet("counts")]
+        [AdminOnly]
+        public async Task<IActionResult> GetCounts() =>
+            Ok(await _service.GetModuleCountsAsync());
+
         // GET: /api/permissions/user/5
         // Users may read their own permissions (their menu needs them).
         // Admins may read anyone's.

@@ -13,6 +13,7 @@ import {
   LogOut,
   Package,
   Settings,
+  ShieldCheck,
   User,
   UserPlus,
   Users,
@@ -38,6 +39,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Management',
     items: [
       { label: 'Users', icon: Users, to: '/users' },
+      { label: 'Control Unit', icon: ShieldCheck, to: '/control-unit' },
       { label: 'Clients', icon: UserPlus, to: '/clients' },
       { label: 'Employees', icon: User, to: '/employees' },
       { label: 'Materials', icon: Package },
