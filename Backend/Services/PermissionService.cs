@@ -72,6 +72,14 @@ namespace Backend.Services
             return row is not null && row.IsAllowed;
         }
 
+        // An Admin holds no stored rows and never waits for approval, so this is
+        // false for them and the caller goes straight ahead.
+        public async Task<bool> RequiresApprovalAsync(int userId, string module, string action)
+        {
+            var row = await _permissions.FindAsync(userId, module, action);
+            return row is not null && row.IsAllowed && row.RequiresApproval;
+        }
+
         public async Task SetPermissionAsync(SetPermissionDto dto)
         {
             // Approval only means something on the actions the catalogue allows it

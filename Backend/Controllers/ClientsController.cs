@@ -15,10 +15,17 @@ namespace Backend.Controllers
     public class ClientsController : ControllerBase
     {
         private readonly IClientService _service;
+        private readonly IPermissionService _permissions;
+        private readonly IPendingActionService _approvals;
 
-        public ClientsController(IClientService service)
+        public ClientsController(
+            IClientService service,
+            IPermissionService permissions,
+            IPendingActionService approvals)
         {
             _service = service;
+            _permissions = permissions;
+            _approvals = approvals;
         }
 
         // GET: /api/clients?search=ali&status=Active
@@ -64,10 +71,32 @@ namespace Backend.Controllers
         }
 
         // DELETE: /api/clients/5
+        // A user whose Delete permission is marked "approval needed" does not
+        // remove the client here. A request is raised instead, and the client is
+        // only removed once somebody else approves it.
         [HttpDelete("{id}")]
         [RequirePermission("Clients", "Delete")]
         public async Task<IActionResult> Delete(int id)
         {
+            // Read it first: the request needs the client's name, and a missing
+            // client should say so rather than sit in the approvals list.
+            var client = await _service.GetByIdAsync(id);
+            if (client is null)
+                return NotFound(new { message = "Client not found." });
+
+            if (!User.IsAdmin() &&
+                await _permissions.RequiresApprovalAsync(User.UserId(), "Clients", "Delete"))
+            {
+                var request = await _approvals.CreateAsync(
+                    "Clients", "Delete", id, client.FullName,
+                    User.UserId(), User.FullName(), User.RoleName());
+
+                if (!request.Success)
+                    return StatusCode(request.StatusCode, new { message = request.Error });
+
+                return Accepted(new { message = "Sent for approval.", pendingApproval = true });
+            }
+
             var result = await _service.DeleteAsync(id);
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });

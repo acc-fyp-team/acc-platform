@@ -15,6 +15,7 @@ namespace Backend.Data
         public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
         public DbSet<Client> Clients => Set<Client>();
         public DbSet<Employee> Employees => Set<Employee>();
+        public DbSet<PendingAction> PendingActions => Set<PendingAction>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,6 +41,11 @@ namespace Backend.Data
             modelBuilder.Entity<Employee>()
                 .HasIndex(e => e.CNIC)
                 .IsUnique();
+
+            // Before a delete is sent for approval the system checks whether this
+            // record is already waiting, so that lookup gets its own index.
+            modelBuilder.Entity<PendingAction>()
+                .HasIndex(p => new { p.Module, p.TargetID, p.Status });
         }
     }
 }
