@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
@@ -8,6 +8,7 @@ import UsersPage from './pages/UsersPage'
 import ControlUnitPage from './pages/ControlUnitPage'
 import ManageAccessPage from './pages/ManageAccessPage'
 import ApprovalsPage from './pages/ApprovalsPage'
+import AuditTrailPage from './pages/AuditTrailPage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -75,6 +76,15 @@ export default function App() {
         element={
           <ProtectedRoute>
             <ApprovalsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/audit"
+        element={
+          <ProtectedRoute>
+            <AuditTrailPage />
           </ProtectedRoute>
         }
       />
