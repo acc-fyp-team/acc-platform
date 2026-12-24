@@ -7,6 +7,7 @@ import EmployeesPage from './pages/EmployeesPage'
 import UsersPage from './pages/UsersPage'
 import ControlUnitPage from './pages/ControlUnitPage'
 import ManageAccessPage from './pages/ManageAccessPage'
+import ApprovalsPage from './pages/ApprovalsPage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -65,6 +66,15 @@ export default function App() {
         element={
           <ProtectedRoute>
             <EmployeesPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/approvals"
+        element={
+          <ProtectedRoute>
+            <ApprovalsPage />
           </ProtectedRoute>
         }
       />

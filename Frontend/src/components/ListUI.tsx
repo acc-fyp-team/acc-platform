@@ -32,6 +32,23 @@ const iconTone: Record<Tone, string> = {
   purple: 'bg-purple/10 text-purple',
 }
 
+// The API sends times in UTC. They are shown in the reader's own timezone,
+// which for this team is Pakistan time.
+export const formatDateTime = (value: string | null) => {
+  if (!value) return ''
+  const when = new Date(value)
+  if (Number.isNaN(when.getTime())) return value
+
+  return when.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  })
+}
+
 // ---------------------------------------------------------------- counters
 
 export type StatCard<K extends string> = {

@@ -230,8 +230,18 @@ export default function EmployeesPage() {
     if (busy) return
     setBusy(true)
     try {
-      await api.delete(`/api/employees/${employee.employeeID}`)
-      showToast('Employee deleted.', 'error')
+      const res = await api.delete<{ pendingApproval?: boolean }>(
+        `/api/employees/${employee.employeeID}`,
+      )
+
+      // A user whose Delete permission is marked "approval needed" does not
+      // remove the employee; the API answers that a request was raised instead.
+      if (res.data?.pendingApproval) {
+        showToast('Sent for approval.', 'warn')
+      } else {
+        showToast('Employee deleted.', 'error')
+      }
+
       setConfirmDelete(null)
       setDetail(null)
       load(true)

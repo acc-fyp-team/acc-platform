@@ -5,6 +5,7 @@ import {
   Bell,
   Building2,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   CreditCard,
   DollarSign,
@@ -56,6 +57,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: 'Field View', icon: HardHat },
       { label: 'Notifications', icon: Bell },
       { label: 'Alerts', icon: AlertTriangle },
+      { label: 'Approvals', icon: ClipboardCheck, to: '/approvals' },
     ],
   },
   {

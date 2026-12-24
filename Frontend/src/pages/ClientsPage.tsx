@@ -212,8 +212,18 @@ export default function ClientsPage() {
     if (busy) return
     setBusy(true)
     try {
-      await api.delete(`/api/clients/${client.clientID}`)
-      showToast('Client deleted.', 'error')
+      const res = await api.delete<{ pendingApproval?: boolean }>(
+        `/api/clients/${client.clientID}`,
+      )
+
+      // A user whose Delete permission is marked "approval needed" does not
+      // remove the client; the API answers that a request was raised instead.
+      if (res.data?.pendingApproval) {
+        showToast('Sent for approval.', 'warn')
+      } else {
+        showToast('Client deleted.', 'error')
+      }
+
       setConfirmDelete(null)
       setDetail(null)
       load(true)
