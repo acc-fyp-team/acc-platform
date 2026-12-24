@@ -16,6 +16,7 @@ namespace Backend.Data
         public DbSet<Client> Clients => Set<Client>();
         public DbSet<Employee> Employees => Set<Employee>();
         public DbSet<PendingAction> PendingActions => Set<PendingAction>();
+        public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -46,6 +47,14 @@ namespace Backend.Data
             // record is already waiting, so that lookup gets its own index.
             modelBuilder.Entity<PendingAction>()
                 .HasIndex(p => new { p.Module, p.TargetID, p.Status });
+
+            // The audit screen filters by date and by module and action, so
+            // those two lookups get an index each.
+            modelBuilder.Entity<AuditEntry>()
+                .HasIndex(a => a.Timestamp);
+
+            modelBuilder.Entity<AuditEntry>()
+                .HasIndex(a => new { a.Module, a.Action });
         }
     }
 }
