@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+﻿import type { ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardCheck,
+  ScrollText,
   ClipboardList,
   CreditCard,
   DollarSign,
@@ -41,6 +42,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     items: [
       { label: 'Users', icon: Users, to: '/users' },
       { label: 'Control Unit', icon: ShieldCheck, to: '/control-unit' },
+      { label: 'Audit Trail', icon: ScrollText, to: '/audit' },
       { label: 'Clients', icon: UserPlus, to: '/clients' },
       { label: 'Employees', icon: User, to: '/employees' },
       { label: 'Materials', icon: Package },
