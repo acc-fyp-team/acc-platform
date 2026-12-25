@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import {
   AtSign,
+  Copy,
+  KeyRound,
   Mail,
   Pencil,
   Plus,
   Search,
   Trash2,
+  Unlock,
   UserCheck,
   Users as UsersIcon,
   UserX,
@@ -22,6 +25,7 @@ import {
   Overlay,
   StatCards,
   ToastBox,
+  formatDateTime,
   initial,
   type StatCard,
   type Toast,
@@ -50,6 +54,15 @@ export default function UsersPage() {
 
   const [toast, setToast] = useState<Toast | null>(null)
   const showToast = (text: string, tone: Toast['tone'] = 'success') => setToast({ text, tone })
+
+  // Holds the new password only while the admin has it on screen. Nothing
+  // keeps it afterwards, here or on the server.
+  const [resetFor, setResetFor] = useState<{ user: UserRecord; password: string } | null>(null)
+
+  // The server sends the moment a lockout ends; whether it is still on
+  // depends on the time right now.
+  const isLocked = (u: UserRecord) =>
+    u.lockedUntil !== null && new Date(u.lockedUntil) > new Date()
 
   useEffect(() => {
     if (!toast) return
@@ -139,6 +152,39 @@ export default function UsersPage() {
       load(true)
     } catch (err) {
       showToast(errorMessage(err, 'Could not update status.'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleResetPassword(u: UserRecord) {
+    if (busy) return
+    setBusy(true)
+    try {
+      const res = await api.post<{ temporaryPassword: string }>(
+        `/api/users/${u.userID}/reset-password`,
+      )
+      // Shown once, on this screen. There is no way to fetch it again.
+      setResetFor({ user: u, password: res.data.temporaryPassword })
+      setDetailUser(null)
+      load(true)
+    } catch (err) {
+      showToast(errorMessage(err, 'Could not reset the password.'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleUnlock(u: UserRecord) {
+    if (busy) return
+    setBusy(true)
+    try {
+      await api.post(`/api/users/${u.userID}/unlock`)
+      showToast(`${u.fullName} can sign in again.`)
+      setDetailUser(null)
+      load(true)
+    } catch (err) {
+      showToast(errorMessage(err, 'Could not unlock the account.'), 'error')
     } finally {
       setBusy(false)
     }
@@ -272,6 +318,7 @@ export default function UsersPage() {
               <div className="mb-4 flex flex-wrap justify-center gap-1.5">
                 <Badge gold={isSelf(u)}>{u.role}</Badge>
                 {!u.isActive && <Badge tone="error">Inactive</Badge>}
+                {isLocked(u) && <Badge tone="warn">Locked</Badge>}
               </div>
 
               <div className="flex flex-col gap-2 border-t border-line pt-3.5">
@@ -309,6 +356,7 @@ export default function UsersPage() {
                 <Badge tone={detailUser.isActive ? 'success' : 'error'}>
                   {detailUser.isActive ? 'Active' : 'Inactive'}
                 </Badge>
+                {isLocked(detailUser) && <Badge tone="warn">Locked</Badge>}
               </div>
             </div>
 
@@ -318,6 +366,11 @@ export default function UsersPage() {
               {detailUser.phone && <DetailRow label="Phone">{detailUser.phone}</DetailRow>}
               {detailUser.secondaryPhone && (
                 <DetailRow label="Secondary">{detailUser.secondaryPhone}</DetailRow>
+              )}
+              {isLocked(detailUser) && (
+                <DetailRow label="Locked until">
+                  {formatDateTime(detailUser.lockedUntil)}
+                </DetailRow>
               )}
             </div>
 
@@ -359,6 +412,74 @@ export default function UsersPage() {
                 </button>
               </div>
             )}
+
+            {!isSelf(detailUser) && (
+              <div className="mt-2.5 flex gap-2.5">
+                <button
+                  onClick={() => handleResetPassword(detailUser)}
+                  disabled={busy}
+                  className="flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border border-line bg-card px-2 py-[11px] text-sm font-semibold text-ink transition hover:border-brand hover:text-brand disabled:opacity-60"
+                >
+                  <KeyRound size={16} />
+                  Reset password
+                </button>
+                {isLocked(detailUser) && (
+                  <button
+                    onClick={() => handleUnlock(detailUser)}
+                    disabled={busy}
+                    className="flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border border-warning/40 bg-card px-2 py-[11px] text-sm font-semibold text-warning transition hover:bg-warning/10 disabled:opacity-60"
+                  >
+                    <Unlock size={16} />
+                    Unlock
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </Overlay>
+      )}
+
+      {/* The new password, shown once */}
+      {resetFor && (
+        <Overlay onClose={() => setResetFor(null)}>
+          <div className="w-full max-w-[420px] rounded-card bg-card px-7 py-8 text-center">
+            <span className="mx-auto mb-[18px] flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand">
+              <KeyRound size={28} />
+            </span>
+            <h3 className="mb-2.5 font-heading text-[19px] font-bold text-ink">
+              New password for {resetFor.user.fullName}
+            </h3>
+            <p className="mb-5 text-sm leading-relaxed text-muted">
+              Copy it now and give it to them. It is stored only as a hash, so it
+              cannot be shown again - a lost password means another reset.
+            </p>
+
+            <div className="mb-5 rounded-[10px] border border-line-strong bg-page px-4 py-3 font-mono text-[17px] tracking-wide break-all text-ink select-all">
+              {resetFor.password}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(resetFor.password)
+                    showToast('Password copied.')
+                  } catch {
+                    showToast('Could not copy. Select it and copy by hand.', 'warn')
+                  }
+                }}
+                className="flex flex-1 items-center justify-center gap-[7px] rounded-[10px] bg-brand py-3 text-[14.5px] font-semibold text-white transition hover:bg-brand-dark"
+              >
+                <Copy size={16} />
+                Copy
+              </button>
+              <button
+                onClick={() => setResetFor(null)}
+                className="flex-1 rounded-[10px] bg-page py-3 text-[14.5px] font-semibold text-muted transition hover:bg-hover"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </Overlay>
       )}

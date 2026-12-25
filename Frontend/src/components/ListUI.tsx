@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+﻿import type { ReactNode } from 'react'
 import { AlertTriangle, X, type LucideIcon } from 'lucide-react'
 
 // The pieces every list screen is built from. They live here instead of inside
@@ -214,7 +214,7 @@ export function Badge({
   gold,
 }: {
   children: ReactNode
-  tone?: 'success' | 'error' | 'purple'
+  tone?: 'success' | 'error' | 'warn' | 'purple'
   gold?: boolean
 }) {
   const base = 'rounded-full px-3 py-[3px] text-[11px] font-bold tracking-[0.4px] uppercase'
@@ -224,6 +224,7 @@ export function Badge({
   const tones = {
     success: 'bg-success/12 text-success',
     error: 'bg-error/10 text-error',
+    warn: 'bg-warning/12 text-warning',
     purple: 'bg-purple/10 text-purple',
     default: 'bg-brand-soft text-brand',
   }
