@@ -307,6 +307,9 @@ namespace Backend.Migrations
                     b.Property<int?>("EmployeeID")
                         .HasColumnType("integer");
 
+                    b.Property<int>("FailedLoginAttempts")
+                        .HasColumnType("integer");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -316,6 +319,9 @@ namespace Backend.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime?>("LastLogin")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LockedUntil")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PasswordHash")

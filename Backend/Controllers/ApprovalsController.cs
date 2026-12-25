@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -37,7 +37,8 @@ namespace Backend.Controllers
         [RequirePermission("Approvals", "Manage")]
         public async Task<IActionResult> Resolve(int id, [FromBody] ResolvePendingActionDto dto)
         {
-            var result = await _service.ResolveAsync(id, dto, User.UserId(), User.FullName());
+            var result = await _service.ResolveAsync(
+                id, dto, User.UserId(), User.FullName(), User.RoleName());
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
