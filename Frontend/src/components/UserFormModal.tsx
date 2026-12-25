@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+﻿import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import Modal from './Modal'
 import { api, errorMessage } from '../lib/api'
 
@@ -14,6 +14,8 @@ export type UserRecord = {
   profilePicture: string | null
   employeeID: number | null
   isActive: boolean
+  // Set while the account is shut after too many failed sign-ins.
+  lockedUntil: string | null
   lastLogin: string | null
   createdAt: string
   updatedAt: string
