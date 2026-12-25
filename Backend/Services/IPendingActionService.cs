@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 
 namespace Backend.Services
 {
@@ -27,7 +27,8 @@ namespace Backend.Services
             int id,
             ResolvePendingActionDto dto,
             int resolverUserId,
-            string resolverName);
+            string resolverName,
+            string resolverRole);
 
         Task<bool> DeleteAsync(int id);
     }

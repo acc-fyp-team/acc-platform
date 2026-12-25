@@ -1,3 +1,4 @@
+﻿using System.Security.Cryptography;
 using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
@@ -109,6 +110,59 @@ namespace Backend.Services
             return new UserResult(true, 200, null, null);
         }
 
+        public async Task<PasswordResetResult> ResetPasswordAsync(int id)
+        {
+            var user = await _users.GetByIdAsync(id);
+            if (user is null)
+                return new PasswordResetResult(false, 404, "User not found.", null, null);
+
+            var password = GeneratePassword();
+            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
+
+            // A reset is also the way out of a lockout: whoever asked for it has
+            // already proved to an admin that the account is theirs.
+            user.FailedLoginAttempts = 0;
+            user.LockedUntil = null;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _users.SaveAsync();
+
+            // The only time the new password exists as readable text. Nothing
+            // stores it, so losing it means resetting again.
+            return new PasswordResetResult(true, 200, null, password, ToDto(user));
+        }
+
+        public async Task<UserResult> UnlockAsync(int id)
+        {
+            var user = await _users.GetByIdAsync(id);
+            if (user is null)
+                return new UserResult(false, 404, "User not found.", null);
+
+            user.FailedLoginAttempts = 0;
+            user.LockedUntil = null;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _users.SaveAsync();
+
+            return new UserResult(true, 200, null, ToDto(user));
+        }
+
+        // Letters and digits that cannot be confused with each other when read
+        // off a screen or said out loud: no O or 0, no l, 1 or I.
+        private const string PasswordAlphabet =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+        // Drawn from the cryptographic generator, not Random, because this is
+        // somebody's password and must not be guessable from the clock.
+        private static string GeneratePassword(int length = 12)
+        {
+            var chars = new char[length];
+            for (var i = 0; i < length; i++)
+                chars[i] = PasswordAlphabet[RandomNumberGenerator.GetInt32(PasswordAlphabet.Length)];
+
+            return new string(chars);
+        }
+
         // Shared checks for create and update.
         // currentRole is the role the user already has, so an administrator editing
         // their own details is not blocked by the rule below; it is null on create.
@@ -148,6 +202,7 @@ namespace Backend.Services
             ProfilePicture = u.ProfilePicture,
             EmployeeID = u.EmployeeID,
             IsActive = u.IsActive,
+            LockedUntil = u.LockedUntil,
             LastLogin = u.LastLogin,
             CreatedAt = u.CreatedAt,
             UpdatedAt = u.UpdatedAt

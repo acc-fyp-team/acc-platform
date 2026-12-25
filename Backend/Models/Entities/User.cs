@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Backend.Models.Entities
 {
@@ -46,6 +46,14 @@ namespace Backend.Models.Entities
         public int? EmployeeID { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        // Wrong passwords since the last successful sign-in. Cleared on a
+        // successful sign-in, on an unlock, and on a password reset.
+        public int FailedLoginAttempts { get; set; }
+
+        // While this is set and still in the future, sign-in is refused
+        // without even looking at the password.
+        public DateTime? LockedUntil { get; set; }
 
         public DateTime? LastLogin { get; set; }
 

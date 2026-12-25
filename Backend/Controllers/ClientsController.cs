@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -17,15 +17,18 @@ namespace Backend.Controllers
         private readonly IClientService _service;
         private readonly IPermissionService _permissions;
         private readonly IPendingActionService _approvals;
+        private readonly IAuditService _audit;
 
         public ClientsController(
             IClientService service,
             IPermissionService permissions,
-            IPendingActionService approvals)
+            IPendingActionService approvals,
+            IAuditService audit)
         {
             _service = service;
             _permissions = permissions;
             _approvals = approvals;
+            _audit = audit;
         }
 
         // GET: /api/clients?search=ali&status=Active
@@ -51,11 +54,20 @@ namespace Backend.Controllers
         [RequirePermission("Clients", "Add")]
         public async Task<IActionResult> Create([FromBody] ClientDto dto)
         {
+            // The change and its audit line share one transaction, so the
+            // record cannot be written without the trail saying who did it.
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
             var result = await _service.CreateAsync(dto);
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            return CreatedAtAction(nameof(GetById), new { id = result.Data!.ClientID }, result.Data);
+            await RecordAsync("Created", $"Added client {result.Data!.FullName}",
+                result.Data.ClientID, result.Data.FullName);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
+            return CreatedAtAction(nameof(GetById), new { id = result.Data.ClientID }, result.Data);
         }
 
         // PUT: /api/clients/5
@@ -63,9 +75,18 @@ namespace Backend.Controllers
         [RequirePermission("Clients", "Edit")]
         public async Task<IActionResult> Update(int id, [FromBody] ClientDto dto)
         {
+            // The change and its audit line share one transaction, so the
+            // record cannot be written without the trail saying who did it.
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
             var result = await _service.UpdateAsync(id, dto);
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
+
+            await RecordAsync("Updated", $"Updated client {result.Data!.FullName}",
+                result.Data.ClientID, result.Data.FullName);
+
+            if (transaction is not null) await transaction.CommitAsync();
 
             return Ok(result.Data);
         }
@@ -97,11 +118,26 @@ namespace Backend.Controllers
                 return Accepted(new { message = "Sent for approval.", pendingApproval = true });
             }
 
+            // The change and its audit line share one transaction, so the
+            // record cannot be written without the trail saying who did it.
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
             var result = await _service.DeleteAsync(id);
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
+            await RecordAsync("Deleted", $"Deleted client {client.FullName}", id, client.FullName);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
             return Ok(new { message = "Client deleted." });
         }
+
+        // Every line this controller writes names the signed-in user and
+        // the Clients module, so only what differs is passed in.
+        private Task RecordAsync(string action, string summary, int targetId, string targetName) =>
+            _audit.RecordAsync(action, "Clients", summary,
+                User.UserId(), User.FullName(), User.RoleName(), targetId, targetName);
+
     }
 }

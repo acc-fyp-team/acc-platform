@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
@@ -15,10 +15,19 @@ namespace Backend.Controllers
     public class PermissionsController : ControllerBase
     {
         private readonly IPermissionService _service;
+        private readonly IUserService _users;
+        private readonly IAuditService _audit;
 
-        public PermissionsController(IPermissionService service)
+        // The users service is here only so an audit line can name the person
+        // whose access changed, rather than just their id.
+        public PermissionsController(
+            IPermissionService service,
+            IUserService users,
+            IAuditService audit)
         {
             _service = service;
+            _users = users;
+            _audit = audit;
         }
 
         // GET: /api/permissions/catalog
@@ -67,7 +76,28 @@ namespace Backend.Controllers
             if (!PermissionCatalog.IsValid(dto.Module, dto.Action))
                 return BadRequest(new { message = $"The {dto.Module} module has no {dto.Action} action.", field = "action" });
 
+            // Who a change was made to belongs in the line, so the person is
+            // read before it is applied.
+            var target = await _users.GetByIdAsync(dto.UserID);
+            var who = target?.FullName ?? $"user #{dto.UserID}";
+
+            // The change and its audit line share one transaction, so the
+            // record cannot be written without the trail saying who did it.
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
             await _service.SetPermissionAsync(dto);
+
+            var verb = dto.IsAllowed ? "Allowed" : "Removed";
+            var note = dto.IsAllowed && dto.RequiresApproval ? " (approval needed)" : "";
+
+            await _audit.RecordAsync(
+                "Changed", "Permissions",
+                $"{verb} {dto.Module} {dto.Action} for {who}{note}",
+                User.UserId(), User.FullName(), User.RoleName(),
+                dto.UserID, who);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
             return Ok(new { message = "Permission updated." });
         }
 

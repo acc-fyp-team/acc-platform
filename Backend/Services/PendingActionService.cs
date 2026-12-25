@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -10,15 +10,18 @@ namespace Backend.Services
         private readonly IPendingActionRepository _requests;
         private readonly IClientService _clients;
         private readonly IEmployeeService _employees;
+        private readonly IAuditService _audit;
 
         public PendingActionService(
             IPendingActionRepository requests,
             IClientService clients,
-            IEmployeeService employees)
+            IEmployeeService employees,
+            IAuditService audit)
         {
             _requests = requests;
             _clients = clients;
             _employees = employees;
+            _audit = audit;
         }
 
         public async Task<List<PendingActionDto>> GetAllAsync()
@@ -64,7 +67,8 @@ namespace Backend.Services
             int id,
             ResolvePendingActionDto dto,
             int resolverUserId,
-            string resolverName)
+            string resolverName,
+            string resolverRole)
         {
             var request = await _requests.GetByIdAsync(id);
             if (request is null)
@@ -84,8 +88,15 @@ namespace Backend.Services
 
             if (status == "Rejected")
             {
+                // Nothing is deleted, but the decision is still part of the
+                // record, so it is written with the same transaction.
+                await using var rejection = await _audit.BeginIfNeededAsync();
+
                 MarkResolved(request, status, dto.Reason, resolverUserId, resolverName);
                 await _requests.SaveAsync();
+                await RecordDecisionAsync(request, "Rejected", resolverUserId, resolverName, resolverRole);
+
+                if (rejection is not null) await rejection.CommitAsync();
                 return new ApprovalResult(true, 200, null);
             }
 
@@ -103,6 +114,19 @@ namespace Backend.Services
 
             MarkResolved(request, status, dto.Reason, resolverUserId, resolverName);
             await _requests.SaveAsync();
+
+            // Two lines, because two things happened: a record was removed, and
+            // somebody decided it should be. The removal is filed under the
+            // module it belongs to, where anyone looking for that record's
+            // history would go, and it names the person who asked for it.
+            await _audit.RecordAsync(
+                "Deleted", request.Module,
+                $"Deleted {Noun(request.Module)} {request.TargetName}, approved by {resolverName}",
+                request.RequestedByUserID, request.RequestedByName, request.RequestedByRole,
+                request.TargetID, request.TargetName);
+
+            await RecordDecisionAsync(request, "Approved", resolverUserId, resolverName, resolverRole);
+
             await transaction.CommitAsync();
 
             return new ApprovalResult(true, 200, null);
@@ -154,6 +178,24 @@ namespace Backend.Services
 
         private static string Shorten(string text, int max) =>
             string.IsNullOrEmpty(text) || text.Length <= max ? text ?? string.Empty : text[..(max - 3)] + "...";
+
+        // The decision itself, filed under Approvals.
+        private Task RecordDecisionAsync(
+            PendingAction request,
+            string decision,
+            int resolverUserId,
+            string resolverName,
+            string resolverRole) =>
+            _audit.RecordAsync(
+                decision, "Approvals",
+                $"{decision} {request.RequestedByName}'s request to delete "
+                + $"{Noun(request.Module)} {request.TargetName}",
+                resolverUserId, resolverName, resolverRole,
+                request.PendingActionID, request.TargetName);
+
+        // "Clients" reads better as "client" inside a sentence.
+        private static string Noun(string module) =>
+            module.TrimEnd('s').ToLowerInvariant();
 
         private static PendingActionDto ToDto(PendingAction p) => new()
         {

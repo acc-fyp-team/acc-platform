@@ -4,6 +4,7 @@ using System.Text;
 using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Backend.Services
 {
@@ -20,6 +21,9 @@ namespace Backend.Services
         {
             _audit = audit;
         }
+
+        public async Task<IDbContextTransaction?> BeginIfNeededAsync() =>
+            _audit.HasActiveTransaction ? null : await _audit.BeginTransactionAsync();
 
         public async Task RecordAsync(
             string action,
