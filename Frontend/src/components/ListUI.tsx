@@ -66,14 +66,23 @@ export function StatCards<K extends string>({
   active,
   onPick,
   loading,
+  extra,
 }: {
   cards: StatCard<K>[]
   active: K
   onPick: (key: K) => void
   loading?: boolean
+  // A last cell that is only read, never filtered by - a total that does
+  // not describe a subset of the list, such as a budget.
+  extra?: ReactNode
 }) {
   return (
-    <div className="mb-[22px] grid grid-cols-3 gap-2.5 sm:gap-[18px]">
+    <div
+      className={[
+        'mb-[22px] grid gap-2.5 sm:gap-[18px]',
+        extra ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3',
+      ].join(' ')}
+    >
       {cards.map(({ key, label, value, Icon, tone }) => (
         <button
           key={key}
@@ -100,6 +109,7 @@ export function StatCards<K extends string>({
           </span>
         </button>
       ))}
+      {extra}
     </div>
   )
 }
@@ -232,9 +242,24 @@ export function Badge({
   return <span className={`${base} ${tones[tone ?? 'default']}`}>{children}</span>
 }
 
-export function InfoRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+export function InfoRow({
+  icon,
+  align = 'center',
+  children,
+}: {
+  icon: ReactNode
+  // Cards built around an avatar centre their rows; cards that lead with a
+  // title read better left aligned.
+  align?: 'center' | 'left'
+  children: ReactNode
+}) {
   return (
-    <div className="flex items-center justify-center gap-2 text-[13px] break-all text-muted">
+    <div
+      className={[
+        'flex items-center gap-2 text-[13px] break-words text-muted',
+        align === 'center' ? 'justify-center text-center' : 'justify-start text-left',
+      ].join(' ')}
+    >
       <span className="shrink-0 text-brand">{icon}</span>
       {children}
     </div>

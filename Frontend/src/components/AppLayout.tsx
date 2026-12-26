@@ -47,7 +47,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: 'Employees', icon: User, to: '/employees' },
       { label: 'Materials', icon: Package },
       { label: 'Assignments', icon: CalendarDays },
-      { label: 'Projects', icon: Building2 },
+      { label: 'Projects', icon: Building2, to: '/projects' },
     ],
   },
   {
