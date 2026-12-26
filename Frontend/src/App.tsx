@@ -9,6 +9,8 @@ import ControlUnitPage from './pages/ControlUnitPage'
 import ManageAccessPage from './pages/ManageAccessPage'
 import ApprovalsPage from './pages/ApprovalsPage'
 import AuditTrailPage from './pages/AuditTrailPage'
+import ProjectsPage from './pages/ProjectsPage'
+import ProjectDetailPage from './pages/ProjectDetailPage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -85,6 +87,24 @@ export default function App() {
         element={
           <ProtectedRoute>
             <AuditTrailPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/projects"
+        element={
+          <ProtectedRoute>
+            <ProjectsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/projects/:id"
+        element={
+          <ProtectedRoute>
+            <ProjectDetailPage />
           </ProtectedRoute>
         }
       />
