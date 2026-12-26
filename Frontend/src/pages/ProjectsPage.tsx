@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Building2,
   CalendarRange,
@@ -6,7 +7,6 @@ import {
   Clock,
   Eye,
   Home,
-  Layers,
   MapPin,
   Pencil,
   Plus,
@@ -19,13 +19,10 @@ import AppLayout from '../components/AppLayout'
 import Modal from '../components/Modal'
 import {
   Badge,
-  CloseButton,
   ConfirmDelete,
-  DetailRow,
   EmptyState,
   Field,
   InfoRow,
-  Overlay,
   StatCards,
   ToastBox,
   inputClass,
@@ -124,6 +121,7 @@ const statusTone = (status: string): 'success' | 'error' | 'warn' | undefined =>
         : undefined
 
 export default function ProjectsPage() {
+  const navigate = useNavigate()
   const [projects, setProjects] = useState<Project[]>([])
   const [clients, setClients] = useState<ClientOption[]>([])
   const [loading, setLoading] = useState(true)
@@ -139,7 +137,6 @@ export default function ProjectsPage() {
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const [detail, setDetail] = useState<Project | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Project | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -261,27 +258,11 @@ export default function ProjectsPage() {
         showToast('Project updated.')
       }
       setModalOpen(false)
-      setDetail(null)
       load(true)
     } catch (err) {
       setFormError(errorMessage(err, 'Could not save the project.'))
     } finally {
       setSaving(false)
-    }
-  }
-
-  async function handleStatus(project: Project, status: string) {
-    if (busy) return
-    setBusy(true)
-    try {
-      await api.put(`/api/projects/${project.projectID}/status`, { status })
-      showToast(`${project.title} is now ${status.toLowerCase()}.`)
-      setDetail(null)
-      load(true)
-    } catch (err) {
-      showToast(errorMessage(err, 'Could not change the status.'), 'error')
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -300,7 +281,6 @@ export default function ProjectsPage() {
       }
 
       setConfirmDelete(null)
-      setDetail(null)
       load(true)
     } catch (err) {
       showToast(errorMessage(err, 'Could not delete the project.'), 'error')
@@ -461,7 +441,7 @@ export default function ProjectsPage() {
 
               <div className="mt-auto flex gap-2 border-t border-line pt-3.5">
                 <button
-                  onClick={() => setDetail(p)}
+                  onClick={() => navigate(`/projects/${p.projectID}`)}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-line bg-card py-2 text-[13px] font-semibold text-ink transition hover:border-brand hover:text-brand"
                 >
                   <Eye size={14} />
@@ -492,111 +472,6 @@ export default function ProjectsPage() {
 
       {!loading && filtered.length > 0 && (
         <p className="mt-4 text-sm text-subtle">{filtered.length} project(s)</p>
-      )}
-
-      {/* Detail */}
-      {detail && (
-        <Overlay onClose={() => setDetail(null)}>
-          <div className="relative max-h-[85vh] w-full max-w-[520px] overflow-y-auto rounded-card bg-card px-7 pt-8 pb-7">
-            <CloseButton onClick={() => setDetail(null)} />
-
-            <div className="mb-[22px]">
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <Badge tone={statusTone(detail.status)}>{detail.status}</Badge>
-                <span className="text-xs font-medium text-subtle">{detail.projectType}</span>
-              </div>
-              <h3 className="font-heading text-[21px] font-bold text-ink">{detail.title}</h3>
-              <p className="mt-1 text-sm text-muted">{detail.clientName}</p>
-            </div>
-
-            <div className="mb-[22px] rounded-[10px] bg-page px-[18px] py-2">
-              <DetailRow label="Area">{detail.areaSize}</DetailRow>
-              <DetailRow label="Location">{detail.location}</DetailRow>
-              <DetailRow label="Budget">
-                {moneyShort(detail.budget)} ({moneyFull(detail.budget)})
-              </DetailRow>
-              <DetailRow label="Dates">{dateRange(detail.startDate, detail.expectedEndDate)}</DetailRow>
-              <DetailRow label="Progress">
-                {detail.progress}% ({detail.completedPhases}/{detail.phaseCount} phases)
-              </DetailRow>
-              {detail.description && (
-                <DetailRow label="Description">{detail.description}</DetailRow>
-              )}
-            </div>
-
-            {/* Phases, read only for now */}
-            <div className="mb-[22px]">
-              <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold tracking-[0.5px] text-muted uppercase">
-                <Layers size={14} />
-                Phases
-              </div>
-
-              {detail.phases.length === 0 ? (
-                <p className="rounded-[10px] border border-dashed border-line-strong px-4 py-5 text-center text-sm text-subtle">
-                  No phases planned yet.
-                </p>
-              ) : (
-                <div className="flex flex-col gap-2.5">
-                  {detail.phases.map((phase) => (
-                    <div
-                      key={phase.phaseID}
-                      className="rounded-[10px] border border-line px-4 py-3"
-                    >
-                      <div className="mb-1.5 flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-ink">{phase.name}</span>
-                        <span className="text-xs font-semibold text-muted">{phase.progress}%</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
-                        <div
-                          className={[
-                            'h-full rounded-full',
-                            phase.status === 'Completed' ? 'bg-success' : 'bg-brand',
-                          ].join(' ')}
-                          style={{ width: `${phase.progress}%` }}
-                        />
-                      </div>
-                      <span className="mt-1 block text-[11px] text-subtle">{phase.status}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="flex gap-2.5">
-              <button
-                onClick={() => {
-                  openEdit(detail)
-                  setDetail(null)
-                }}
-                className="flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border border-line bg-card px-2 py-[11px] text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
-              >
-                <Pencil size={16} />
-                Edit
-              </button>
-              <button
-                onClick={() => setConfirmDelete(detail)}
-                className="flex flex-1 items-center justify-center gap-[7px] rounded-[10px] border border-error/40 bg-card px-2 py-[11px] text-sm font-semibold text-error transition hover:bg-error/10"
-              >
-                <Trash2 size={16} />
-                Delete
-              </button>
-            </div>
-
-            {/* Where a project is put on hold, finished or called off */}
-            <div className="mt-2.5 flex flex-wrap gap-2.5">
-              {STATUSES.filter((s) => s !== detail.status).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => handleStatus(detail, s)}
-                  disabled={busy}
-                  className="flex-1 rounded-[10px] border border-line-strong bg-raised px-2 py-2 text-xs font-semibold text-muted transition hover:border-brand hover:bg-brand-soft hover:text-brand disabled:opacity-60"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Overlay>
       )}
 
       {confirmDelete && (
