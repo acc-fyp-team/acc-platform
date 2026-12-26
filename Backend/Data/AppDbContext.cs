@@ -19,6 +19,8 @@ namespace Backend.Data
         public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
         public DbSet<Project> Projects => Set<Project>();
         public DbSet<ProjectPhase> ProjectPhases => Set<ProjectPhase>();
+        public DbSet<Material> Materials => Set<Material>();
+        public DbSet<MaterialTransaction> MaterialTransactions => Set<MaterialTransaction>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -78,6 +80,34 @@ namespace Backend.Data
             // Phases are always read for one project, in order.
             modelBuilder.Entity<ProjectPhase>()
                 .HasIndex(p => new { p.ProjectID, p.OrderNo });
+
+            // Two materials with the same name would split one material's
+            // stock across two rows.
+            modelBuilder.Entity<Material>()
+                .HasIndex(m => m.Name)
+                .IsUnique();
+
+            // Movements are the only record of how much stock there is, so
+            // deleting a material must not be able to take them with it.
+            // The service refuses that delete; this stops the database from
+            // allowing it either.
+            modelBuilder.Entity<MaterialTransaction>()
+                .HasOne(t => t.Material)
+                .WithMany(m => m.Transactions)
+                .HasForeignKey(t => t.MaterialID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Stock already issued to a project stays on the record even if
+            // the project is removed; the name is kept on the movement.
+            modelBuilder.Entity<MaterialTransaction>()
+                .HasOne(t => t.Project)
+                .WithMany()
+                .HasForeignKey(t => t.ProjectID)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Stock is summed per material on every read.
+            modelBuilder.Entity<MaterialTransaction>()
+                .HasIndex(t => new { t.MaterialID, t.IsCancelled });
         }
     }
 }

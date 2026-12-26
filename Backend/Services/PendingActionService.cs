@@ -11,6 +11,7 @@ namespace Backend.Services
         private readonly IClientService _clients;
         private readonly IEmployeeService _employees;
         private readonly IProjectService _projects;
+        private readonly IMaterialService _materials;
         private readonly IAuditService _audit;
 
         public PendingActionService(
@@ -18,12 +19,14 @@ namespace Backend.Services
             IClientService clients,
             IEmployeeService employees,
             IProjectService projects,
+            IMaterialService materials,
             IAuditService audit)
         {
             _requests = requests;
             _clients = clients;
             _employees = employees;
             _projects = projects;
+            _materials = materials;
             _audit = audit;
         }
 
@@ -163,6 +166,11 @@ namespace Backend.Services
                 case "Projects":
                 {
                     var result = await _projects.DeleteAsync(request.TargetID);
+                    return result.Success ? null : result.Error ?? gone;
+                }
+                case "Materials":
+                {
+                    var result = await _materials.DeleteAsync(request.TargetID);
                     return result.Success ? null : result.Error ?? gone;
                 }
                 default:
