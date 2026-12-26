@@ -1,6 +1,7 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services
 {
@@ -86,7 +87,19 @@ namespace Backend.Services
                 return new ClientResult(false, 404, "Client not found.", null);
 
             _clients.Remove(client);
-            await _clients.SaveAsync();
+
+            try
+            {
+                await _clients.SaveAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Projects point at this client, and that relationship refuses
+                // to let the client go while they do. Better to say so than to
+                // delete the client and take their projects with them.
+                return new ClientResult(false, 400,
+                    "This client has projects. Remove or reassign them first.", null);
+            }
 
             return new ClientResult(true, 200, null, null);
         }
