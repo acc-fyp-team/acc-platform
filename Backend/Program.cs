@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Backend.Auth;
 using Backend.Data;
 using Backend.Repositories;
@@ -51,6 +51,7 @@ builder.Services.AddScoped<IClientRepository, ClientRepository>();
 builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
 builder.Services.AddScoped<IPendingActionRepository, PendingActionRepository>();
 builder.Services.AddScoped<IAuditRepository, AuditRepository>();
+builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPermissionService, PermissionService>();
@@ -58,6 +59,7 @@ builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IPendingActionService, PendingActionService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
 
 // Every request carrying a token is checked against these rules before it reaches a controller.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

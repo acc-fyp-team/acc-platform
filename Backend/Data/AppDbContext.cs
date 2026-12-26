@@ -1,4 +1,4 @@
-using Backend.Models.Entities;
+﻿using Backend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Data
@@ -17,6 +17,8 @@ namespace Backend.Data
         public DbSet<Employee> Employees => Set<Employee>();
         public DbSet<PendingAction> PendingActions => Set<PendingAction>();
         public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+        public DbSet<Project> Projects => Set<Project>();
+        public DbSet<ProjectPhase> ProjectPhases => Set<ProjectPhase>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -55,6 +57,27 @@ namespace Backend.Data
 
             modelBuilder.Entity<AuditEntry>()
                 .HasIndex(a => new { a.Module, a.Action });
+
+            // A client who still has projects cannot be deleted. Without this
+            // the default would quietly take their projects with them, which
+            // is never what anyone deleting a contact record intends.
+            modelBuilder.Entity<Project>()
+                .HasOne(p => p.Client)
+                .WithMany()
+                .HasForeignKey(p => p.ClientID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Phases, on the other hand, are part of their project and have no
+            // meaning without it, so they go when it does.
+            modelBuilder.Entity<ProjectPhase>()
+                .HasOne(p => p.Project)
+                .WithMany(p => p.Phases)
+                .HasForeignKey(p => p.ProjectID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Phases are always read for one project, in order.
+            modelBuilder.Entity<ProjectPhase>()
+                .HasIndex(p => new { p.ProjectID, p.OrderNo });
         }
     }
 }
