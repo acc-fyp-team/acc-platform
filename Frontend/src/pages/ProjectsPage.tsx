@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Building2,
@@ -63,7 +63,6 @@ type ClientOption = { clientID: number; fullName: string }
 
 type StatusFilter = 'All' | 'In Progress' | 'Completed'
 
-const STATUSES = ['In Progress', 'On Hold', 'Completed', 'Cancelled']
 
 const BLANK = {
   title: '',
