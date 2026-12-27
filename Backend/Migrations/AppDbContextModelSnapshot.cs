@@ -261,6 +261,82 @@ namespace Backend.Migrations
                     b.ToTable("Materials");
                 });
 
+            modelBuilder.Entity("Backend.Models.Entities.MaterialRequest", b =>
+                {
+                    b.Property<int>("RequestID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("RequestID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MaterialID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<int?>("PhaseID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PhaseName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("ProjectID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProjectTitle")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RequestedByName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("RequestedByUserID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ResolveNote")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResolvedByName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("ResolvedByUserID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("RequestID");
+
+                    b.HasIndex("MaterialID");
+
+                    b.HasIndex("PhaseID");
+
+                    b.HasIndex("ProjectID");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("MaterialRequests");
+                });
+
             modelBuilder.Entity("Backend.Models.Entities.MaterialTransaction", b =>
                 {
                     b.Property<int>("TransactionID")
@@ -603,6 +679,31 @@ namespace Backend.Migrations
                         .IsUnique();
 
                     b.ToTable("UserPermissions");
+                });
+
+            modelBuilder.Entity("Backend.Models.Entities.MaterialRequest", b =>
+                {
+                    b.HasOne("Backend.Models.Entities.Material", "Material")
+                        .WithMany()
+                        .HasForeignKey("MaterialID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.Entities.ProjectPhase", "Phase")
+                        .WithMany()
+                        .HasForeignKey("PhaseID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Backend.Models.Entities.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Material");
+
+                    b.Navigation("Phase");
+
+                    b.Navigation("Project");
                 });
 
             modelBuilder.Entity("Backend.Models.Entities.MaterialTransaction", b =>

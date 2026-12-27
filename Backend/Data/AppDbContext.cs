@@ -21,6 +21,7 @@ namespace Backend.Data
         public DbSet<ProjectPhase> ProjectPhases => Set<ProjectPhase>();
         public DbSet<Material> Materials => Set<Material>();
         public DbSet<MaterialTransaction> MaterialTransactions => Set<MaterialTransaction>();
+        public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -108,6 +109,34 @@ namespace Backend.Data
             // Stock is summed per material on every read.
             modelBuilder.Entity<MaterialTransaction>()
                 .HasIndex(t => new { t.MaterialID, t.IsCancelled });
+
+            // A material can only be deleted when no stock has ever moved on
+            // it, and an approved request always moved some. So anything left
+            // here is an unanswered or refused ask with no stock behind it,
+            // and it goes with the material.
+            modelBuilder.Entity<MaterialRequest>()
+                .HasOne(r => r.Material)
+                .WithMany()
+                .HasForeignKey(r => r.MaterialID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // The project and phase a request was raised for may be removed
+            // later; the request keeps their names and stays readable.
+            modelBuilder.Entity<MaterialRequest>()
+                .HasOne(r => r.Project)
+                .WithMany()
+                .HasForeignKey(r => r.ProjectID)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<MaterialRequest>()
+                .HasOne(r => r.Phase)
+                .WithMany()
+                .HasForeignKey(r => r.PhaseID)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // The review screen opens on the pending ones.
+            modelBuilder.Entity<MaterialRequest>()
+                .HasIndex(r => r.Status);
         }
     }
 }
