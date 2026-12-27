@@ -25,7 +25,10 @@ import {
   InfoRow,
   StatCards,
   ToastBox,
+  amountInWords,
   inputClass,
+  moneyFull,
+  moneyShort,
   type StatCard,
   type Toast,
 } from '../components/ListUI'
@@ -74,32 +77,6 @@ const BLANK = {
   startDate: '',
   expectedEndDate: '',
   budget: '',
-}
-
-// Amounts here are read in lakhs and crores, not millions.
-const moneyShort = (amount: number) => {
-  if (amount >= 10_000_000) return `Rs. ${(amount / 10_000_000).toFixed(2)} Cr`
-  if (amount >= 100_000) return `Rs. ${(amount / 100_000).toFixed(2)} Lac`
-  return `Rs. ${amount.toLocaleString('en-IN')}`
-}
-
-// en-IN, not en-PK: it groups by lakh and crore the way these figures are
-// written here, so 30 million reads as 3,00,00,000 rather than 30,000,000.
-const moneyFull = (amount: number) => `Rs. ${amount.toLocaleString('en-IN')}`
-
-// Spelled out the way the amount would be said, so a long row of digits can be
-// checked at a glance.
-const amountInWords = (amount: number) => {
-  const crore = Math.floor(amount / 10_000_000)
-  const lakh = Math.floor((amount % 10_000_000) / 100_000)
-  const thousand = Math.floor((amount % 100_000) / 1000)
-
-  const parts: string[] = []
-  if (crore) parts.push(`${crore} Crore`)
-  if (lakh) parts.push(`${lakh} Lakh`)
-  if (thousand) parts.push(`${thousand} Thousand`)
-
-  return parts.length === 0 ? '' : `${parts.join(' ')} Rupees`
 }
 
 const asDate = (value: string | null) =>
