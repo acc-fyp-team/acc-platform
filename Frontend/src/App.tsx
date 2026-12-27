@@ -11,6 +11,8 @@ import ApprovalsPage from './pages/ApprovalsPage'
 import AuditTrailPage from './pages/AuditTrailPage'
 import ProjectsPage from './pages/ProjectsPage'
 import ProjectDetailPage from './pages/ProjectDetailPage'
+import MaterialsPage from './pages/MaterialsPage'
+import MaterialHistoryPage from './pages/MaterialHistoryPage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -105,6 +107,24 @@ export default function App() {
         element={
           <ProtectedRoute>
             <ProjectDetailPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/materials"
+        element={
+          <ProtectedRoute>
+            <MaterialsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/materials/:id/history"
+        element={
+          <ProtectedRoute>
+            <MaterialHistoryPage />
           </ProtectedRoute>
         }
       />
