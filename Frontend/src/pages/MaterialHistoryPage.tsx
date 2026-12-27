@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AlertTriangle, ChevronLeft, Layers, Lock, Wallet, X } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -141,7 +141,7 @@ export default function MaterialHistoryPage() {
     )
   }
 
-  const unit = material.unit.toLowerCase()
+  const unit = material.unit
 
   const statCells = [
     {

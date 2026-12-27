@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -40,6 +40,8 @@ type Material = {
   isLowStock: boolean
   isOutOfStock: boolean
   lastRate: number
+  avgCost: number
+  stockValue: number
   lastMovement: string | null
 }
 
@@ -112,8 +114,8 @@ export default function MaterialsPage() {
       total: materials.length,
       low: materials.filter((m) => m.isLowStock).length,
       out: materials.filter((m) => m.isOutOfStock).length,
-      // What the stock on hand is worth at the last price paid for it.
-      value: materials.reduce((sum, m) => sum + Math.max(0, m.currentStock) * m.lastRate, 0),
+      // What the stock on hand is worth, at what it actually cost.
+      value: materials.reduce((sum, m) => sum + m.stockValue, 0),
     }),
     [materials],
   )
@@ -186,11 +188,9 @@ export default function MaterialsPage() {
 
   async function openMove(material: Material, type: 'Restock' | 'Issue') {
     setMoveError(null)
-    // The last price paid is offered back, since the next delivery is usually
-    // at or near it.
     setMoveForm({
       quantity: '',
-      rate: type === 'Restock' ? String(material.lastRate || '') : '',
+      rate: '',
       projectID: '',
       phaseID: '',
       note: '',
@@ -393,26 +393,24 @@ export default function MaterialsPage() {
                 >
                   {qty(m.currentStock)}
                 </div>
-                <div className="mt-1.5 text-[13px] text-muted">{m.unit.toLowerCase()} in stock</div>
+                <div className="mt-1.5 text-[13px] text-muted">{m.unit} in stock</div>
               </div>
 
               <div className="mb-3.5 flex flex-col gap-2 text-[13.5px]">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted">Last Rate</span>
+                  <span className="text-muted">Avg Cost</span>
                   <strong className="font-semibold text-brand">
-                    {m.lastRate > 0 ? `${moneyFull(m.lastRate)} / ${m.unit.toLowerCase()}` : '\u2014'}
+                    {m.avgCost > 0 ? `${moneyFull(m.avgCost)} / ${m.unit}` : '\u2014'}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted">Stock Value</span>
-                  <strong className="font-semibold text-ink">
-                    {moneyFull(Math.max(0, m.currentStock) * m.lastRate)}
-                  </strong>
+                  <strong className="font-semibold text-ink">{moneyFull(m.stockValue)}</strong>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted">Min Alert</span>
                   <strong className="font-semibold text-ink">
-                    {m.lowStockThreshold} {m.unit.toLowerCase()}
+                    {m.lowStockThreshold} {m.unit}
                   </strong>
                 </div>
               </div>
@@ -499,12 +497,12 @@ export default function MaterialsPage() {
             <p className="mb-4 text-sm text-muted">
               In stock now:{' '}
               <strong className="text-ink">
-                {qty(moving.material.currentStock)} {moving.material.unit.toLowerCase()}
+                {qty(moving.material.currentStock)} {moving.material.unit}
               </strong>
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={`Quantity (${moving.material.unit.toLowerCase()})`} required>
+              <Field label={`Quantity (${moving.material.unit})`} required>
                 <input
                   type="number"
                   min="0.01"
@@ -518,7 +516,7 @@ export default function MaterialsPage() {
               </Field>
 
               {moving.type === 'Restock' ? (
-                <Field label={`Rate per ${moving.material.unit.toLowerCase()} (Rs.)`} required>
+                <Field label={`Rate per ${moving.material.unit} (Rs.)`} required>
                   <input
                     type="number"
                     min="0"
