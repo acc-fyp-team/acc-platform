@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -11,6 +11,9 @@ namespace Backend.Services
         private const string Issue = "Issue";
 
         private static readonly string[] Statuses = ["Active", "Inactive"];
+
+        // A rate above this is a typing mistake, not a price.
+        private const decimal MaxRate = 1_000_000_000m;
 
         private readonly IMaterialRepository _materials;
 
@@ -146,6 +149,12 @@ namespace Backend.Services
             if (dto.Rate < 0)
                 return new MaterialResult(false, 400, "The rate cannot be negative.", null);
 
+            // An extra zero in the rate would pass straight into the average
+            // cost and the value of the whole stock, so there is a ceiling.
+            if (dto.Rate > MaxRate)
+                return new MaterialResult(false, 400,
+                    $"The rate looks wrong. Enter a rate under {MaxRate:N0}.", null);
+
             var transaction = new MaterialTransaction
             {
                 MaterialID = id,
@@ -191,16 +200,18 @@ namespace Backend.Services
                 return new MaterialResult(false, 400,
                     "That phase does not belong to the project you chose.", null);
 
-            // The rate the stock went out at is the last rate it came in at, so
-            // what a project is charged matches what was paid for it.
-            var lastRate = LastRateOf(material);
+            // What the project is charged is the average cost of the stock on
+            // hand at this moment, rounded to the paisa. Locking it to the
+            // movement means a later delivery at a new price never rewrites
+            // what an earlier project was charged.
+            var costAtIssue = Math.Round(AvgCostOf(material), 2);
 
             var transaction = new MaterialTransaction
             {
                 MaterialID = id,
                 Type = Issue,
                 Quantity = dto.Quantity,
-                Rate = lastRate,
+                Rate = costAtIssue,
                 ProjectID = project.ProjectID,
                 ProjectName = project.Title,
                 PhaseID = dto.PhaseID,
@@ -277,6 +288,35 @@ namespace Backend.Services
                 .Where(t => !t.IsCancelled)
                 .Sum(t => t.Type == Restock ? t.Quantity : -t.Quantity);
 
+        // What was spent buying this material, and what of that has already
+        // been charged out to projects. Cancelled movements count for nothing.
+        private static decimal InvestedIn(Material material) =>
+            material.Transactions
+                .Where(t => !t.IsCancelled && t.Type == Restock)
+                .Sum(t => t.Quantity * t.Rate);
+
+        private static decimal IssuedCostOf(Material material) =>
+            material.Transactions
+                .Where(t => !t.IsCancelled && t.Type == Issue)
+                .Sum(t => t.Quantity * t.Rate);
+
+        // What the stock on hand cost. Never below zero: rounding each issue to
+        // the paisa can charge out a few paisa more than was put in, and a
+        // negative value on screen would be nonsense.
+        private static decimal StockValueOf(Material material) =>
+            StockOf(material) > 0
+                ? Math.Max(0m, InvestedIn(material) - IssuedCostOf(material))
+                : 0m;
+
+        // The moving average: that value spread over the units left. With no
+        // stock there is nothing to average, so it is zero rather than the last
+        // price paid.
+        private static decimal AvgCostOf(Material material)
+        {
+            var stock = StockOf(material);
+            return stock > 0 ? StockValueOf(material) / stock : 0m;
+        }
+
         private static decimal LastRateOf(Material material) =>
             material.Transactions
                 .Where(t => !t.IsCancelled && t.Type == Restock)
@@ -311,6 +351,8 @@ namespace Backend.Services
                 IsOutOfStock = stock <= 0,
 
                 LastRate = LastRateOf(m),
+                AvgCost = AvgCostOf(m),
+                StockValue = StockValueOf(m),
                 LastMovement = live.Count == 0 ? null : live.Max(t => t.CreatedAt),
                 CreatedAt = m.CreatedAt,
                 UpdatedAt = m.UpdatedAt
