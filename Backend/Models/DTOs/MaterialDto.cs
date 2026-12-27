@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Backend.Models.DTOs
 {
@@ -25,6 +25,15 @@ namespace Backend.Models.DTOs
         // The last price paid, which is what someone restocking wants offered
         // back to them as the default.
         public decimal LastRate { get; set; }
+
+        // What the stock on hand cost, per unit: everything bought, less the
+        // cost already charged out to projects, divided by what is left. A
+        // price change therefore only moves the cost of the units bought at
+        // that price, instead of rewriting the lot.
+        public decimal AvgCost { get; set; }
+
+        // What the stock on hand is worth at that cost.
+        public decimal StockValue { get; set; }
 
         public DateTime? LastMovement { get; set; }
         public DateTime CreatedAt { get; set; }
