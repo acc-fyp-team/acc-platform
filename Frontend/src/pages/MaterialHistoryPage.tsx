@@ -23,6 +23,7 @@ type Movement = {
   projectID: number | null
   projectName: string | null
   phaseID: number | null
+  supplierName: string | null
   note: string | null
   isCancelled: boolean
   recordedByName: string
@@ -305,6 +306,12 @@ export default function MaterialHistoryPage() {
                     ) : (
                       <>
                         At <strong className="font-semibold text-ink">{moneyFull(m.rate)}</strong> / {unit}
+                        {m.supplierName && (
+                          <>
+                            {' '}from{' '}
+                            <strong className="font-semibold text-ink">{m.supplierName}</strong>
+                          </>
+                        )}
                       </>
                     )}
                     {' '}&middot; by <strong className="font-semibold text-ink">{m.recordedByName}</strong>

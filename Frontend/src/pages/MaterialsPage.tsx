@@ -45,6 +45,12 @@ type Material = {
   lastMovement: string | null
 }
 
+type SupplierOption = {
+  supplierID: number
+  name: string
+  status: string
+}
+
 type StockTarget = {
   projectID: number
   title: string
@@ -79,9 +85,17 @@ export default function MaterialsPage() {
 
   // Stock movement. One dialog serves both ways; which one is in `moving`.
   const [moving, setMoving] = useState<{ material: Material; type: 'Restock' | 'Issue' } | null>(null)
-  const [moveForm, setMoveForm] = useState({ quantity: '', rate: '', projectID: '', phaseID: '', note: '' })
+  const [moveForm, setMoveForm] = useState({
+    quantity: '',
+    rate: '',
+    supplierID: '',
+    projectID: '',
+    phaseID: '',
+    note: '',
+  })
   const [moveError, setMoveError] = useState<string | null>(null)
   const [targets, setTargets] = useState<StockTarget[]>([])
+  const [suppliers, setSuppliers] = useState<SupplierOption[]>([])
 
   const [confirmDelete, setConfirmDelete] = useState<Material | null>(null)
   const [busy, setBusy] = useState(false)
@@ -191,6 +205,7 @@ export default function MaterialsPage() {
     setMoveForm({
       quantity: '',
       rate: '',
+      supplierID: '',
       projectID: '',
       phaseID: '',
       note: '',
@@ -203,6 +218,18 @@ export default function MaterialsPage() {
         setTargets(res.data)
       } catch {
         setTargets([])
+      }
+    }
+
+    // Suppliers are only offered for a delivery coming in. A user without
+    // permission to see them simply gets no list, and the delivery is still
+    // recorded without one.
+    if (type === 'Restock' && suppliers.length === 0) {
+      try {
+        const res = await api.get<SupplierOption[]>('/api/suppliers')
+        setSuppliers(res.data.filter((x) => x.status === 'Active'))
+      } catch {
+        setSuppliers([])
       }
     }
   }
@@ -219,6 +246,7 @@ export default function MaterialsPage() {
         await api.post(`/api/materials/${moving.material.materialID}/restock`, {
           quantity: Number(moveForm.quantity),
           rate: Number(moveForm.rate || 0),
+          supplierID: moveForm.supplierID ? Number(moveForm.supplierID) : null,
           note: moveForm.note || null,
         })
         showToast(`Took in ${moveForm.quantity} ${moving.material.unit}.`)
@@ -545,6 +573,25 @@ export default function MaterialsPage() {
                     ))}
                   </select>
                 </Field>
+              )}
+
+              {moving.type === 'Restock' && suppliers.length > 0 && (
+                <div className="sm:col-span-2">
+                  <Field label="Supplier">
+                    <select
+                      value={moveForm.supplierID}
+                      onChange={(e) => setMoveForm({ ...moveForm, supplierID: e.target.value })}
+                      className={inputClass}
+                    >
+                      <option value="">Not recorded</option>
+                      {suppliers.map((x) => (
+                        <option key={x.supplierID} value={x.supplierID}>
+                          {x.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
               )}
 
               {moving.type === 'Issue' && (
