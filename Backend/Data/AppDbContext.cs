@@ -22,6 +22,7 @@ namespace Backend.Data
         public DbSet<Material> Materials => Set<Material>();
         public DbSet<MaterialTransaction> MaterialTransactions => Set<MaterialTransaction>();
         public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
+        public DbSet<Supplier> Suppliers => Set<Supplier>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -137,6 +138,21 @@ namespace Backend.Data
             // The review screen opens on the pending ones.
             modelBuilder.Entity<MaterialRequest>()
                 .HasIndex(r => r.Status);
+
+            // One row per supplier, so purchases are never split across two
+            // spellings of the same name.
+            modelBuilder.Entity<Supplier>()
+                .HasIndex(s => s.Name)
+                .IsUnique();
+
+            // A supplier who has delivered cannot be deleted, which the service
+            // refuses with a message. This is only the backstop: were one
+            // removed anyway, the delivery keeps the name it was recorded with.
+            modelBuilder.Entity<MaterialTransaction>()
+                .HasOne(t => t.Supplier)
+                .WithMany(s => s.Deliveries)
+                .HasForeignKey(t => t.SupplierID)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

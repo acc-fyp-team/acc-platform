@@ -16,10 +16,12 @@ namespace Backend.Services
         private const decimal MaxRate = 1_000_000_000m;
 
         private readonly IMaterialRepository _materials;
+        private readonly ISupplierRepository _suppliers;
 
-        public MaterialService(IMaterialRepository materials)
+        public MaterialService(IMaterialRepository materials, ISupplierRepository suppliers)
         {
             _materials = materials;
+            _suppliers = suppliers;
         }
 
         public async Task<List<MaterialDto>> GetAllAsync()
@@ -155,12 +157,28 @@ namespace Backend.Services
                 return new MaterialResult(false, 400,
                     $"The rate looks wrong. Enter a rate under {MaxRate:N0}.", null);
 
+            // A delivery can be recorded without naming a supplier, but a
+            // supplier that is named has to exist and still be in use.
+            Supplier? supplier = null;
+            if (dto.SupplierID is { } supplierId)
+            {
+                supplier = await _suppliers.GetByIdAsync(supplierId);
+                if (supplier is null)
+                    return new MaterialResult(false, 400, "That supplier does not exist.", null);
+
+                if (!string.Equals(supplier.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                    return new MaterialResult(false, 400,
+                        $"{supplier.Name} is not in use any more.", null);
+            }
+
             var transaction = new MaterialTransaction
             {
                 MaterialID = id,
                 Type = Restock,
                 Quantity = dto.Quantity,
                 Rate = dto.Rate,
+                SupplierID = supplier?.SupplierID,
+                SupplierName = supplier?.Name,
                 Note = Clean(dto.Note),
                 CreatedAt = DateTime.UtcNow,
                 RecordedByUserID = userId,
@@ -372,6 +390,8 @@ namespace Backend.Services
             ProjectID = t.ProjectID,
             ProjectName = t.ProjectName,
             PhaseID = t.PhaseID,
+            SupplierID = t.SupplierID,
+            SupplierName = t.SupplierName,
             Note = t.Note,
             IsCancelled = t.IsCancelled,
             RecordedByName = t.RecordedByName,

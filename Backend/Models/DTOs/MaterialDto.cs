@@ -53,6 +53,8 @@ namespace Backend.Models.DTOs
         public int? ProjectID { get; set; }
         public string? ProjectName { get; set; }
         public int? PhaseID { get; set; }
+        public int? SupplierID { get; set; }
+        public string? SupplierName { get; set; }
         public string? Note { get; set; }
         public bool IsCancelled { get; set; }
         public string RecordedByName { get; set; } = string.Empty;
@@ -84,6 +86,10 @@ namespace Backend.Models.DTOs
 
     public class RestockDto
     {
+        // Who delivered it. Optional, because stock is sometimes taken in
+        // before the supplier record exists.
+        public int? SupplierID { get; set; }
+
         [Range(0.01, 99999999.99)]
         public decimal Quantity { get; set; }
 

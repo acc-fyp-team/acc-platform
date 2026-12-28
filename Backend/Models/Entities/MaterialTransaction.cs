@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Backend.Models.Entities
@@ -38,6 +38,15 @@ namespace Backend.Models.Entities
         // movement still reads correctly if the project is renamed or removed.
         [MaxLength(100)]
         public string? ProjectName { get; set; }
+
+        // Who it came from. Only a restock has this; the name is kept on the
+        // row as well so an old delivery still reads correctly if the supplier
+        // record is removed.
+        public int? SupplierID { get; set; }
+        public Supplier? Supplier { get; set; }
+
+        [MaxLength(100)]
+        public string? SupplierName { get; set; }
 
         [MaxLength(255)]
         public string? Note { get; set; }
