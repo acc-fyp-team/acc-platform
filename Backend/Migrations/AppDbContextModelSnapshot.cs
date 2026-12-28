@@ -382,6 +382,13 @@ namespace Backend.Migrations
                     b.Property<int?>("RecordedByUserID")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("SupplierID")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SupplierName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -390,6 +397,8 @@ namespace Backend.Migrations
                     b.HasKey("TransactionID");
 
                     b.HasIndex("ProjectID");
+
+                    b.HasIndex("SupplierID");
 
                     b.HasIndex("MaterialID", "IsCancelled");
 
@@ -566,6 +575,67 @@ namespace Backend.Migrations
                     b.ToTable("ProjectPhases");
                 });
 
+            modelBuilder.Entity("Backend.Models.Entities.Supplier", b =>
+                {
+                    b.Property<int>("SupplierID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SupplierID"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<string>("SecondaryPhone")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Supplies")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("SupplierID");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Suppliers");
+                });
+
             modelBuilder.Entity("Backend.Models.Entities.User", b =>
                 {
                     b.Property<int>("UserID")
@@ -719,9 +789,16 @@ namespace Backend.Migrations
                         .HasForeignKey("ProjectID")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Backend.Models.Entities.Supplier", "Supplier")
+                        .WithMany("Deliveries")
+                        .HasForeignKey("SupplierID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Material");
 
                     b.Navigation("Project");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Backend.Models.Entities.Project", b =>
@@ -754,6 +831,11 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Entities.Project", b =>
                 {
                     b.Navigation("Phases");
+                });
+
+            modelBuilder.Entity("Backend.Models.Entities.Supplier", b =>
+                {
+                    b.Navigation("Deliveries");
                 });
 #pragma warning restore 612, 618
         }

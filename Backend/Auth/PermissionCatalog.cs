@@ -1,4 +1,4 @@
-namespace Backend.Auth
+﻿namespace Backend.Auth
 {
     // One module in the Control Unit: its key (what is stored), the label shown
     // on screen, the actions it offers, and which of those actions can be made
@@ -31,6 +31,7 @@ namespace Backend.Auth
                 new("Employees",   "Employees",          new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
                 new("Materials",   "Materials",          new[] { "View", "Add", "Edit", "Manage", "Delete" }, OnlyDelete),
                 new("Projects",    "Projects",           new[] { "View", "Add", "Edit", "Manage", "Delete" }, OnlyDelete),
+                new("Suppliers",   "Suppliers",          new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
                 // One-off project costs (plot, transfer, taxes, possession), shown on a project's page.
                 new("Expenses",    "Project Expenses",   new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
                 new("Assignments", "Assignments",        new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
