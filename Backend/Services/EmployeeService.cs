@@ -1,6 +1,7 @@
 ﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services
 {
@@ -87,7 +88,19 @@ namespace Backend.Services
                 return new EmployeeResult(false, 404, "Employee not found.", null);
 
             _employees.Remove(employee);
-            await _employees.SaveAsync();
+
+            try
+            {
+                await _employees.SaveAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // The database refuses to orphan a placement. Ending the
+                // assignment is the right move, not erasing the person.
+                return new EmployeeResult(false, 400,
+                    "This employee is assigned to a project, so they cannot be deleted. " +
+                    "End the assignment first, or set the employee Inactive.", null);
+            }
 
             return new EmployeeResult(true, 200, null, null);
         }

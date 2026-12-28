@@ -23,6 +23,7 @@ namespace Backend.Data
         public DbSet<MaterialTransaction> MaterialTransactions => Set<MaterialTransaction>();
         public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
         public DbSet<Supplier> Suppliers => Set<Supplier>();
+        public DbSet<Assignment> Assignments => Set<Assignment>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -153,6 +154,27 @@ namespace Backend.Data
                 .WithMany(s => s.Deliveries)
                 .HasForeignKey(t => t.SupplierID)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            // An employee who has been placed on a project cannot be deleted:
+            // the placement is what their attendance and pay hang off. The
+            // employee service turns this into a readable message.
+            modelBuilder.Entity<Assignment>()
+                .HasOne(a => a.Employee)
+                .WithMany()
+                .HasForeignKey(a => a.EmployeeID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // A placement has no meaning without its project, so it goes when
+            // the project does.
+            modelBuilder.Entity<Assignment>()
+                .HasOne(a => a.Project)
+                .WithMany()
+                .HasForeignKey(a => a.ProjectID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Who is on a project, and whether a person is already placed on it.
+            modelBuilder.Entity<Assignment>()
+                .HasIndex(a => new { a.ProjectID, a.EmployeeID });
         }
     }
 }
