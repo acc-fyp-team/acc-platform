@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { usePermissions } from '../auth/PermissionContext'
+import GlobalSearch from './GlobalSearch'
 
 type NavItem = {
   label: string
@@ -183,6 +184,8 @@ export default function AppLayout({
           <h1 className="font-heading text-xl font-semibold text-ink">{title}</h1>
 
           <div className="flex items-center gap-4">
+            <GlobalSearch />
+
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium text-ink">{user?.fullName}</div>
               <div className="text-xs text-muted">{user?.role}</div>
