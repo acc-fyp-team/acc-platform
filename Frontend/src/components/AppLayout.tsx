@@ -24,16 +24,27 @@ import {
   Users,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { usePermissions } from '../auth/PermissionContext'
 
 type NavItem = {
   label: string
   icon: LucideIcon
   to?: string // set once the screen exists
+
+  // The permission module this screen belongs to. An item with one is shown
+  // only to someone who may view that module.
+  module?: string
+
+  // Screens the API guards by role rather than by permission.
+  adminOnly?: boolean
 }
 
 // The sidebar mirrors the ACC admin portal. Items without a `to`
 // are planned screens that have not been built yet, so they are
 // shown but dimmed instead of leading to an empty page.
+//
+// An item is listed only if the person may actually open it. A link to a
+// screen that answers 403 is worse than no link at all.
 const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Main',
@@ -42,28 +53,28 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Management',
     items: [
-      { label: 'Users', icon: Users, to: '/users' },
-      { label: 'Control Unit', icon: ShieldCheck, to: '/control-unit' },
-      { label: 'Audit Trail', icon: ScrollText, to: '/audit' },
-      { label: 'Clients', icon: UserPlus, to: '/clients' },
-      { label: 'Employees', icon: User, to: '/employees' },
-      { label: 'Materials', icon: Package, to: '/materials' },
-      { label: 'Material Requests', icon: Inbox, to: '/material-requests' },
-      { label: 'Suppliers', icon: Truck, to: '/suppliers' },
-      { label: 'Assignments', icon: CalendarDays, to: '/assignments' },
-      { label: 'Projects', icon: Building2, to: '/projects' },
+      { label: 'Users', icon: Users, to: '/users', adminOnly: true },
+      { label: 'Control Unit', icon: ShieldCheck, to: '/control-unit', adminOnly: true },
+      { label: 'Audit Trail', icon: ScrollText, to: '/audit', adminOnly: true },
+      { label: 'Clients', icon: UserPlus, to: '/clients', module: 'Clients' },
+      { label: 'Employees', icon: User, to: '/employees', module: 'Employees' },
+      { label: 'Materials', icon: Package, to: '/materials', module: 'Materials' },
+      { label: 'Material Requests', icon: Inbox, to: '/material-requests', module: 'MaterialRequests' },
+      { label: 'Suppliers', icon: Truck, to: '/suppliers', module: 'Suppliers' },
+      { label: 'Assignments', icon: CalendarDays, to: '/assignments', module: 'Assignments' },
+      { label: 'Projects', icon: Building2, to: '/projects', module: 'Projects' },
     ],
   },
   {
     title: 'Operations',
     items: [
-      { label: 'Attendance', icon: ClipboardList },
-      { label: 'Salaries', icon: CreditCard },
-      { label: 'Billing & Invoices', icon: DollarSign },
-      { label: 'Field View', icon: HardHat },
+      { label: 'Attendance', icon: ClipboardList, module: 'Attendance' },
+      { label: 'Salaries', icon: CreditCard, module: 'Salaries' },
+      { label: 'Billing & Invoices', icon: DollarSign, module: 'Billing' },
+      { label: 'Field View', icon: HardHat, module: 'Field' },
       { label: 'Notifications', icon: Bell },
       { label: 'Alerts', icon: AlertTriangle },
-      { label: 'Approvals', icon: ClipboardCheck, to: '/approvals' },
+      { label: 'Approvals', icon: ClipboardCheck, to: '/approvals', module: 'Approvals' },
     ],
   },
   {
@@ -80,7 +91,18 @@ export default function AppLayout({
   children: ReactNode
 }) {
   const { user, logout } = useAuth()
+  const { isAdmin, canView } = usePermissions()
   const navigate = useNavigate()
+
+  // Drop what this person cannot open, then drop any section left empty.
+  const sections = NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => {
+      if (item.adminOnly) return isAdmin
+      if (item.module) return canView(item.module)
+      return true
+    }),
+  })).filter((section) => section.items.length > 0)
 
   const initials = (user?.fullName ?? '')
     .split(' ')
@@ -109,7 +131,7 @@ export default function AppLayout({
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 pb-6">
-          {NAV_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <div key={section.title} className="mb-6">
               <p className="px-3 pb-2 text-[11px] font-semibold tracking-widest text-white/35 uppercase">
                 {section.title}

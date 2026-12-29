@@ -36,7 +36,7 @@ export default function App() {
       <Route
         path="/users"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute adminOnly>
             <UsersPage />
           </ProtectedRoute>
         }
@@ -45,7 +45,7 @@ export default function App() {
       <Route
         path="/control-unit"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute adminOnly>
             <ControlUnitPage />
           </ProtectedRoute>
         }
@@ -54,7 +54,7 @@ export default function App() {
       <Route
         path="/control-unit/:userId"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute adminOnly>
             <ManageAccessPage />
           </ProtectedRoute>
         }
@@ -63,7 +63,7 @@ export default function App() {
       <Route
         path="/clients"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Clients">
             <ClientsPage />
           </ProtectedRoute>
         }
@@ -72,7 +72,7 @@ export default function App() {
       <Route
         path="/employees"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Employees">
             <EmployeesPage />
           </ProtectedRoute>
         }
@@ -81,7 +81,7 @@ export default function App() {
       <Route
         path="/approvals"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Approvals">
             <ApprovalsPage />
           </ProtectedRoute>
         }
@@ -90,7 +90,7 @@ export default function App() {
       <Route
         path="/audit"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute adminOnly>
             <AuditTrailPage />
           </ProtectedRoute>
         }
@@ -99,7 +99,7 @@ export default function App() {
       <Route
         path="/projects"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Projects">
             <ProjectsPage />
           </ProtectedRoute>
         }
@@ -108,7 +108,7 @@ export default function App() {
       <Route
         path="/projects/:id"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Projects">
             <ProjectDetailPage />
           </ProtectedRoute>
         }
@@ -117,7 +117,7 @@ export default function App() {
       <Route
         path="/materials"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Materials">
             <MaterialsPage />
           </ProtectedRoute>
         }
@@ -126,7 +126,7 @@ export default function App() {
       <Route
         path="/materials/:id/history"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Materials">
             <MaterialHistoryPage />
           </ProtectedRoute>
         }
@@ -135,7 +135,7 @@ export default function App() {
       <Route
         path="/material-requests"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="MaterialRequests">
             <MaterialRequestsPage />
           </ProtectedRoute>
         }
@@ -144,7 +144,7 @@ export default function App() {
       <Route
         path="/suppliers"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Suppliers">
             <SuppliersPage />
           </ProtectedRoute>
         }
@@ -153,7 +153,7 @@ export default function App() {
       <Route
         path="/assignments"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute module="Assignments">
             <AssignmentsPage />
           </ProtectedRoute>
         }
