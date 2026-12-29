@@ -24,6 +24,7 @@ namespace Backend.Data
         public DbSet<MaterialRequest> MaterialRequests => Set<MaterialRequest>();
         public DbSet<Supplier> Suppliers => Set<Supplier>();
         public DbSet<Assignment> Assignments => Set<Assignment>();
+        public DbSet<Attendance> Attendances => Set<Attendance>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -175,6 +176,22 @@ namespace Backend.Data
             // Who is on a project, and whether a person is already placed on it.
             modelBuilder.Entity<Assignment>()
                 .HasIndex(a => new { a.ProjectID, a.EmployeeID });
+
+            // Attendance belongs to the placement, so it goes when that goes.
+            // The service refuses to delete a placement that has any, which is
+            // why this should never actually fire.
+            modelBuilder.Entity<Attendance>()
+                .HasOne(a => a.Assignment)
+                .WithMany()
+                .HasForeignKey(a => a.AssignmentID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // One record per placement per day, enforced here and not only in
+            // the code. Two rows for the same day would make the sheet
+            // disagree with itself depending on which one was read.
+            modelBuilder.Entity<Attendance>()
+                .HasIndex(a => new { a.AssignmentID, a.Date })
+                .IsUnique();
         }
     }
 }
