@@ -5,7 +5,7 @@ import { AlertTriangle, X, type LucideIcon } from 'lucide-react'
 // one page so Clients, Employees, Users and the screens still to come all look
 // the same and only have to be corrected in one place.
 
-export type Tone = 'brand' | 'success' | 'error' | 'warn' | 'purple'
+export type Tone = 'brand' | 'success' | 'error' | 'warn' | 'info' | 'purple'
 
 export type Toast = { text: string; tone: 'success' | 'warn' | 'error' }
 
@@ -29,6 +29,7 @@ const iconTone: Record<Tone, string> = {
   success: 'bg-success/12 text-success',
   error: 'bg-error/10 text-error',
   warn: 'bg-warning/12 text-warning',
+  info: 'bg-info/12 text-info',
   purple: 'bg-purple/10 text-purple',
 }
 
@@ -51,6 +52,21 @@ export const formatDateTime = (value: string | null) => {
 
 // ---------------------------------------------------------------- money
 // Amounts here are read in lakhs and crores, not millions.
+
+export const asDate = (value: string | null) =>
+  value
+    ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+    : ''
+
+export const dateRange = (from: string | null, to: string | null) => {
+  if (!from && !to) return 'No dates set'
+  if (from && to) return `${asDate(from)} \u2192 ${asDate(to)}`
+  return from ? `From ${asDate(from)}` : `Due ${asDate(to)}`
+}
 
 export const moneyShort = (amount: number) => {
   if (amount >= 10_000_000) return `Rs. ${(amount / 10_000_000).toFixed(2)} Cr`
@@ -252,7 +268,7 @@ export function Badge({
   gold,
 }: {
   children: ReactNode
-  tone?: 'success' | 'error' | 'warn' | 'purple'
+  tone?: 'success' | 'error' | 'warn' | 'info' | 'purple'
   gold?: boolean
 }) {
   const base = 'rounded-full px-3 py-[3px] text-[11px] font-bold tracking-[0.4px] uppercase'
@@ -263,6 +279,7 @@ export function Badge({
     success: 'bg-success/12 text-success',
     error: 'bg-error/10 text-error',
     warn: 'bg-warning/12 text-warning',
+    info: 'bg-info/12 text-info',
     purple: 'bg-purple/10 text-purple',
     default: 'bg-brand-soft text-brand',
   }

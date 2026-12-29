@@ -26,6 +26,7 @@ import {
   StatCards,
   ToastBox,
   amountInWords,
+  dateRange,
   inputClass,
   moneyFull,
   moneyShort,
@@ -77,17 +78,6 @@ const BLANK = {
   startDate: '',
   expectedEndDate: '',
   budget: '',
-}
-
-const asDate = (value: string | null) =>
-  value ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'long', year: 'numeric',
-  }) : ''
-
-const dateRange = (from: string | null, to: string | null) => {
-  if (!from && !to) return 'No dates set'
-  if (from && to) return `${asDate(from)} \u2192 ${asDate(to)}`
-  return from ? `From ${asDate(from)}` : `Due ${asDate(to)}`
 }
 
 const statusTone = (status: string): 'success' | 'error' | 'warn' | undefined =>
