@@ -69,7 +69,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Operations',
     items: [
-      { label: 'Attendance', icon: ClipboardList, module: 'Attendance' },
+      { label: 'Attendance', icon: ClipboardList, to: '/attendance', module: 'Attendance' },
       { label: 'Salaries', icon: CreditCard, module: 'Salaries' },
       { label: 'Billing & Invoices', icon: DollarSign, module: 'Billing' },
       { label: 'Field View', icon: HardHat, module: 'Field' },
