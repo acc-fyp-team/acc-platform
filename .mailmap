@@ -1,0 +1,10 @@
+# Each of us committed under more than one display name early on, because git
+# user.name was not set the same way in all three working copies. The email
+# addresses were always right, so this file simply states which names belong
+# to the same person. It changes no commit; it only tells git shortlog and
+# git log --author to count them together.
+
+Hamid Idrees <hamidfyp123@gmail.com> hamidfyp-123 <hamidfyp123@gmail.com>
+Faseeha Rashid <faseeha.fyp@gmail.com> faseehafyp-123 <faseeha.fyp@gmail.com>
+Rehan Ishaque <rehanfyp12@gmail.com> rehanfyp-123 <rehanfyp12@gmail.com>
+Rehan Ishaque <rehanfyp12@gmail.com> rehanfyp123 <rehanfyp12@gmail.com>
