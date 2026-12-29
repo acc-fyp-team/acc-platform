@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* ===================================================================
    ACC design tokens.
@@ -30,6 +30,7 @@
   /* Status */
   --acc-success: #12B76A;
   --acc-warning: #F79009;
+  --acc-warning-strong: #B54708;  /* a figure written in amber needs a darker shade to stay readable */
   --acc-error: #DC2626;
   --acc-info: #2E90FA;
   --acc-purple: #7C4DFF;
@@ -48,6 +49,8 @@
   --acc-line: #2A2F3A;
   --acc-line-strong: #394050;
   --acc-panel: #0B0D10;
+
+  --acc-warning-strong: #FDB022;  /* on a dark card the darker amber disappears, so it goes lighter */
 
   --acc-ink: #E8EAED;
   --acc-muted: #9AA3B2;
@@ -78,6 +81,7 @@
 
   --color-success: var(--acc-success);
   --color-warning: var(--acc-warning);
+  --color-warning-strong: var(--acc-warning-strong);
   --color-error: var(--acc-error);
   --color-info: var(--acc-info);
   --color-purple: var(--acc-purple);
