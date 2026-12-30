@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -194,6 +194,7 @@ namespace Backend.Services
             PhaseName = r.PhaseName,
             Note = r.Note,
             Status = r.Status,
+            RequestedByUserID = r.RequestedByUserID,
             RequestedByName = r.RequestedByName,
             CreatedAt = r.CreatedAt,
             ResolvedByName = r.ResolvedByName,

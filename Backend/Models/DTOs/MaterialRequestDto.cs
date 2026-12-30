@@ -1,4 +1,4 @@
-namespace Backend.Models.DTOs
+﻿namespace Backend.Models.DTOs
 {
     // One request as the review screen needs it.
     public class MaterialRequestDto
@@ -23,6 +23,9 @@ namespace Backend.Models.DTOs
         public string? Note { get; set; }
         public string Status { get; set; } = string.Empty;
 
+        // By id as well as by name: two people can share a name, and a
+        // request belongs to exactly one account.
+        public int RequestedByUserID { get; set; }
         public string RequestedByName { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
 
