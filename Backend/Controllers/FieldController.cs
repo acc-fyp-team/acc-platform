@@ -1,4 +1,5 @@
 using Backend.Auth;
+using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,10 +18,12 @@ namespace Backend.Controllers
     public class FieldController : ControllerBase
     {
         private readonly IFieldService _service;
+        private readonly IAuditService _audit;
 
-        public FieldController(IFieldService service)
+        public FieldController(IFieldService service, IAuditService audit)
         {
             _service = service;
+            _audit = audit;
         }
 
         // GET: /api/field/my-site
@@ -42,5 +45,89 @@ namespace Backend.Controllers
                 ? NotFound(new { message = "Site not found." })
                 : Ok(info);
         }
+
+        // GET: /api/field/sheet/5?date=2026-12-30
+        [HttpGet("sheet/{projectId}")]
+        [RequirePermission("Field", "View")]
+        public async Task<IActionResult> Sheet(int projectId, [FromQuery] DateOnly? date)
+        {
+            var sheet = await _service.GetSheetAsync(User.UserId(), projectId, date);
+
+            return sheet is null
+                ? NotFound(new { message = "Site not found." })
+                : Ok(sheet);
+        }
+
+        // POST: /api/field/attendance/5
+        [HttpPost("attendance/{projectId}")]
+        [RequirePermission("Field", "Manage")]
+        public async Task<IActionResult> MarkAttendance(
+            int projectId, [FromBody] MarkAttendanceDto dto)
+        {
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
+            var (sheet, error) = await _service.MarkAttendanceAsync(User.UserId(), projectId, dto);
+
+            // No sheet and no message means it was not their site.
+            if (sheet is null && error is null)
+                return NotFound(new { message = "Site not found." });
+
+            if (sheet is null)
+                return BadRequest(new { message = error });
+
+            await RecordAsync("Updated",
+                $"Marked attendance from the field for {sheet.ProjectTitle} on " +
+                $"{dto.Date:d MMMM yyyy}: {sheet.PresentCount} present, {sheet.AbsentCount} absent",
+                projectId, sheet.ProjectTitle);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
+            return Ok(sheet);
+        }
+
+        // GET: /api/field/phases/5
+        [HttpGet("phases/{projectId}")]
+        [RequirePermission("Field", "View")]
+        public async Task<IActionResult> Phases(int projectId)
+        {
+            var phases = await _service.GetPhasesAsync(User.UserId(), projectId);
+
+            return phases is null
+                ? NotFound(new { message = "Site not found." })
+                : Ok(phases);
+        }
+
+        // POST: /api/field/progress/5
+        [HttpPost("progress/{projectId}")]
+        [RequirePermission("Field", "Manage")]
+        public async Task<IActionResult> UpdateProgress(
+            int projectId, [FromBody] FieldProgressDto dto)
+        {
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
+            var (phases, error) = await _service.UpdateProgressAsync(User.UserId(), projectId, dto);
+
+            if (phases is null && error is null)
+                return NotFound(new { message = "Site not found." });
+
+            if (phases is null)
+                return BadRequest(new { message = error });
+
+            var phase = phases.FirstOrDefault(p => p.PhaseID == dto.PhaseID);
+
+            await RecordAsync("Updated",
+                $"Set {phase?.Name ?? "a phase"} to {dto.Progress}% from the field",
+                projectId, phase?.Name ?? string.Empty);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
+            return Ok(phases);
+        }
+
+        // Everything this controller records happened on site, which is why
+        // the module says so rather than naming the screen it touched.
+        private Task RecordAsync(string action, string summary, int targetId, string targetName) =>
+            _audit.RecordAsync(action, "Field", summary,
+                User.UserId(), User.FullName(), User.RoleName(), targetId, targetName);
     }
 }

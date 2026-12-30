@@ -35,6 +35,13 @@ namespace Backend.Models.DTOs
         public int PendingRequests { get; set; }
     }
 
+    // One phase's progress, pushed from the site.
+    public class FieldProgressDto
+    {
+        public int PhaseID { get; set; }
+        public int Progress { get; set; }
+    }
+
     // The site's details for the engineer. Deliberately without money: no
     // budget, no cost, no client terms. What they need is what is being built
     // and where, not what it is worth.

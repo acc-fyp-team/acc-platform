@@ -15,5 +15,15 @@ namespace Backend.Services
         // Null when the site is not theirs, which reads the same to the caller
         // as a site that does not exist.
         Task<FieldSiteInfoDto?> GetSiteInfoAsync(int userId, int projectId);
+
+        // Attendance on their own site. Wages never come back here.
+        Task<AttendanceSheetDto?> GetSheetAsync(int userId, int projectId, DateOnly? date);
+        Task<(AttendanceSheetDto? Sheet, string? Error)> MarkAttendanceAsync(
+            int userId, int projectId, MarkAttendanceDto dto);
+
+        // Phases of their own site, and pushing one phase's progress from it.
+        Task<List<PhaseDto>?> GetPhasesAsync(int userId, int projectId);
+        Task<(List<PhaseDto>? Phases, string? Error)> UpdateProgressAsync(
+            int userId, int projectId, FieldProgressDto dto);
     }
 }

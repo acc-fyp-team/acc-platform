@@ -137,6 +137,73 @@ namespace Backend.Services
             };
         }
 
+        public async Task<AttendanceSheetDto?> GetSheetAsync(
+            int userId, int projectId, DateOnly? date)
+        {
+            if (!await OwnsProjectAsync(userId, projectId)) return null;
+
+            // showWages is false here and nowhere is it configurable. What a
+            // man is paid is not site business, and passing false means the
+            // figure never leaves the server rather than being hidden on it.
+            return (await _attendance.GetSheetAsync(projectId, date, false)).Data;
+        }
+
+        public async Task<(AttendanceSheetDto? Sheet, string? Error)> MarkAttendanceAsync(
+            int userId, int projectId, MarkAttendanceDto dto)
+        {
+            if (!await OwnsProjectAsync(userId, projectId))
+                return (null, null);
+
+            var result = await _attendance.SaveAsync(projectId, dto, false);
+
+            // Every rule about what may be marked already lives in the
+            // attendance service. This adds whose site it is, and nothing more.
+            return result.Success ? (result.Data, null) : (null, result.Error);
+        }
+
+        public async Task<List<PhaseDto>?> GetPhasesAsync(int userId, int projectId)
+        {
+            if (!await OwnsProjectAsync(userId, projectId)) return null;
+
+            var project = await _projects.GetByIdAsync(projectId);
+            return project?.Phases;
+        }
+
+        public async Task<(List<PhaseDto>? Phases, string? Error)> UpdateProgressAsync(
+            int userId, int projectId, FieldProgressDto dto)
+        {
+            if (!await OwnsProjectAsync(userId, projectId))
+                return (null, null);
+
+            var project = await _projects.GetByIdAsync(projectId);
+            if (project is null) return (null, null);
+
+            // The phase has to be one of this site's own, or an engineer could
+            // move a phase on a project they have never been near.
+            var phase = project.Phases.FirstOrDefault(p => p.PhaseID == dto.PhaseID);
+            if (phase is null)
+                return (null, "That phase does not belong to this site.");
+
+            if (dto.Progress is < 0 or > 100)
+                return (null, "Progress must be between 0 and 100.");
+
+            // Only the figure moves. The name and the status are passed back
+            // unchanged, so renaming a phase is not something the site can do;
+            // the project service works the status out from the progress.
+            var result = await _projects.UpdatePhaseAsync(dto.PhaseID, new UpdatePhaseDto
+            {
+                Name = phase.Name,
+                Status = phase.Status,
+                Progress = dto.Progress
+            });
+
+            if (!result.Success)
+                return (null, result.Error);
+
+            var refreshed = await _projects.GetByIdAsync(projectId);
+            return (refreshed?.Phases ?? [], null);
+        }
+
         // A placement that is open and running on the given day.
         private static bool IsCurrent(Assignment a, DateOnly day) =>
             a.Status == "Active" &&
