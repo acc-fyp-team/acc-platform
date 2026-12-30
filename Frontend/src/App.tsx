@@ -16,6 +16,8 @@ import MaterialHistoryPage from './pages/MaterialHistoryPage'
 import MaterialRequestsPage from './pages/MaterialRequestsPage'
 import SuppliersPage from './pages/SuppliersPage'
 import AssignmentsPage from './pages/AssignmentsPage'
+import AttendancePage from './pages/AttendancePage'
+import MarkAttendancePage from './pages/MarkAttendancePage'
 
 // Every page of the app is listed here.
 // Pages inside ProtectedRoute need a signed-in user.
@@ -155,6 +157,24 @@ export default function App() {
         element={
           <ProtectedRoute module="Assignments">
             <AssignmentsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/attendance"
+        element={
+          <ProtectedRoute module="Attendance">
+            <AttendancePage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/attendance/:projectId"
+        element={
+          <ProtectedRoute module="Attendance">
+            <MarkAttendancePage />
           </ProtectedRoute>
         }
       />

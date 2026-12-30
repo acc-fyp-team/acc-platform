@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -19,15 +19,18 @@ namespace Backend.Services
         private readonly IAssignmentRepository _assignments;
         private readonly IEmployeeRepository _employees;
         private readonly IProjectRepository _projects;
+        private readonly IAttendanceRepository _attendance;
 
         public AssignmentService(
             IAssignmentRepository assignments,
             IEmployeeRepository employees,
-            IProjectRepository projects)
+            IProjectRepository projects,
+            IAttendanceRepository attendance)
         {
             _assignments = assignments;
             _employees = employees;
             _projects = projects;
+            _attendance = attendance;
         }
 
         public async Task<List<AssignmentDto>> GetAllAsync() =>
@@ -153,6 +156,14 @@ namespace Backend.Services
             var assignment = await _assignments.GetByIdAsync(id);
             if (assignment is null)
                 return new AssignmentResult(false, 404, "Assignment not found.", null);
+
+            // Once a day has been marked against a placement, the placement is
+            // part of the record. Deleting it would take that attendance with
+            // it, so it is ended instead.
+            if (await _attendance.ExistsForAssignmentAsync(id))
+                return new AssignmentResult(false, 400,
+                    "This assignment has attendance recorded against it, so it cannot be " +
+                    "deleted. End it instead.", null);
 
             _assignments.Remove(assignment);
             await _assignments.SaveAsync();
