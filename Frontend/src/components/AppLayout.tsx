@@ -72,7 +72,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: 'Attendance', icon: ClipboardList, to: '/attendance', module: 'Attendance' },
       { label: 'Salaries', icon: CreditCard, module: 'Salaries' },
       { label: 'Billing & Invoices', icon: DollarSign, module: 'Billing' },
-      { label: 'Field View', icon: HardHat, module: 'Field' },
+      { label: 'Field View', icon: HardHat, to: '/field', module: 'Field' },
       { label: 'Notifications', icon: Bell },
       { label: 'Alerts', icon: AlertTriangle },
       { label: 'Approvals', icon: ClipboardCheck, to: '/approvals', module: 'Approvals' },

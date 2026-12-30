@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -165,6 +165,32 @@ namespace Backend.Services
                 true, 200, null, ToDto(request, material?.CurrentStock ?? 0));
         }
 
+        public async Task<MaterialRequestResult> CancelAsync(int id, int userId)
+        {
+            var request = await _requests.GetByIdAsync(id);
+            if (request is null)
+                return Fail(404, "Request not found.");
+
+            // Somebody else's request is not yours to withdraw. Turning one
+            // down is the office's job, and that is a rejection with a reason.
+            if (request.RequestedByUserID != userId)
+                return Fail(403, "You can only withdraw a request you raised yourself.");
+
+            if (request.Status != Pending)
+                return Fail(400,
+                    $"This request has already been {request.Status.ToLower()} " +
+                    "and can no longer be withdrawn.");
+
+            var material = await _materials.GetByIdAsync(request.MaterialID);
+            var dto = ToDto(request, material?.Name ?? string.Empty,
+                material?.Unit ?? string.Empty, material?.CurrentStock ?? 0);
+
+            _requests.Remove(request);
+            await _requests.SaveAsync();
+
+            return new MaterialRequestResult(true, 200, null, dto);
+        }
+
         // ----------------------------------------------------------- helpers
 
         private static MaterialRequestResult Fail(int status, string? error) =>
@@ -194,6 +220,7 @@ namespace Backend.Services
             PhaseName = r.PhaseName,
             Note = r.Note,
             Status = r.Status,
+            RequestedByUserID = r.RequestedByUserID,
             RequestedByName = r.RequestedByName,
             CreatedAt = r.CreatedAt,
             ResolvedByName = r.ResolvedByName,

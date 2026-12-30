@@ -16,6 +16,7 @@ import MaterialHistoryPage from './pages/MaterialHistoryPage'
 import MaterialRequestsPage from './pages/MaterialRequestsPage'
 import SuppliersPage from './pages/SuppliersPage'
 import AssignmentsPage from './pages/AssignmentsPage'
+import FieldViewPage from './pages/FieldViewPage'
 import AttendancePage from './pages/AttendancePage'
 import MarkAttendancePage from './pages/MarkAttendancePage'
 
@@ -157,6 +158,15 @@ export default function App() {
         element={
           <ProtectedRoute module="Assignments">
             <AssignmentsPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/field"
+        element={
+          <ProtectedRoute module="Field">
+            <FieldViewPage />
           </ProtectedRoute>
         }
       />

@@ -1,4 +1,4 @@
-using Backend.Data;
+﻿using Backend.Data;
 using Backend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,6 +28,9 @@ namespace Backend.Repositories
 
         public async Task AddAsync(MaterialRequest request) =>
             await _db.MaterialRequests.AddAsync(request);
+
+        public void Remove(MaterialRequest request) =>
+            _db.MaterialRequests.Remove(request);
 
         public Task SaveAsync() => _db.SaveChangesAsync();
     }

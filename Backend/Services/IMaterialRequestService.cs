@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 
 namespace Backend.Services
 {
@@ -13,5 +13,9 @@ namespace Backend.Services
 
         Task<MaterialRequestResult> RejectAsync(
             int id, RejectRequestDto dto, int userId, string userName);
+
+        // Withdrawing a request. Only the person who raised it, and only
+        // while nobody has answered it.
+        Task<MaterialRequestResult> CancelAsync(int id, int userId);
     }
 }

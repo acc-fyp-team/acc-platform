@@ -1,4 +1,4 @@
-using Backend.Data;
+﻿using Backend.Data;
 using Backend.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,6 +30,11 @@ namespace Backend.Repositories
                .Include(a => a.Employee)
                .Include(a => a.Project)
                .FirstOrDefaultAsync(a => a.AssignmentID == id);
+
+        public Task<List<Assignment>> GetByEmployeeAsync(int employeeId) =>
+            _db.Assignments
+               .Where(a => a.EmployeeID == employeeId)
+               .ToListAsync();
 
         public Task<List<Assignment>> GetByProjectAsync(int projectId) =>
             _db.Assignments

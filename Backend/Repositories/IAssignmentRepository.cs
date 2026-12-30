@@ -1,4 +1,4 @@
-using Backend.Models.Entities;
+﻿using Backend.Models.Entities;
 
 namespace Backend.Repositories
 {
@@ -12,6 +12,10 @@ namespace Backend.Repositories
         // Used to check that the same person is not placed on the same project
         // twice over the same days.
         Task<List<Assignment>> GetByProjectAsync(int projectId);
+
+        // Everything one person is placed on. Used to work out which sites
+        // belong to a signed-in engineer.
+        Task<List<Assignment>> GetByEmployeeAsync(int employeeId);
 
         Task AddAsync(Assignment assignment);
         void Remove(Assignment assignment);
