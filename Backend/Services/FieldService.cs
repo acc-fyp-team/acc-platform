@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -18,6 +18,7 @@ namespace Backend.Services
         private readonly IProjectService _projects;
         private readonly IAttendanceService _attendance;
         private readonly IMaterialRequestService _requests;
+        private readonly IMaterialService _materials;
 
         public FieldService(
             IUserRepository users,
@@ -25,7 +26,8 @@ namespace Backend.Services
             IAssignmentRepository assignments,
             IProjectService projects,
             IAttendanceService attendance,
-            IMaterialRequestService requests)
+            IMaterialRequestService requests,
+            IMaterialService materials)
         {
             _users = users;
             _employees = employees;
@@ -33,6 +35,7 @@ namespace Backend.Services
             _projects = projects;
             _attendance = attendance;
             _requests = requests;
+            _materials = materials;
         }
 
         // The sites this person may work on: the ones their linked employee is
@@ -202,6 +205,69 @@ namespace Backend.Services
 
             var refreshed = await _projects.GetByIdAsync(projectId);
             return (refreshed?.Phases ?? [], null);
+        }
+
+        public async Task<FieldRequestOptionsDto?> GetRequestOptionsAsync(
+            int userId, int projectId)
+        {
+            if (!await OwnsProjectAsync(userId, projectId)) return null;
+
+            var project = await _projects.GetByIdAsync(projectId);
+            if (project is null) return null;
+
+            // Stock is deliberately not offered here. The site asks for what
+            // the work needs; whether there is enough is answered when the
+            // request is reviewed, not while it is being written.
+            var materials = (await _materials.GetAllAsync())
+                .Where(m => string.Equals(m.Status, "Active", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(m => m.Name)
+                .Select(m => new FieldMaterialDto
+                {
+                    MaterialID = m.MaterialID,
+                    Name = m.Name,
+                    Unit = m.Unit
+                })
+                .ToList();
+
+            return new FieldRequestOptionsDto
+            {
+                Materials = materials,
+                Phases = project.Phases
+                    .OrderBy(p => p.OrderNo)
+                    .Select(p => new FieldPhaseDto { PhaseID = p.PhaseID, Name = p.Name })
+                    .ToList()
+            };
+        }
+
+        public async Task<(MaterialRequestDto? Request, string? Error)> CreateRequestAsync(
+            int userId, string userName, int projectId, CreateMaterialRequestDto dto)
+        {
+            if (!await OwnsProjectAsync(userId, projectId))
+                return (null, null);
+
+            // The site comes from the address, never from the body. Otherwise
+            // an engineer could raise a request against a project they have
+            // never been near by putting its id in the payload.
+            dto.ProjectID = projectId;
+
+            var result = await _requests.CreateAsync(dto, userId, userName);
+
+            return result.Success ? (result.Data, null) : (null, result.Error);
+        }
+
+        public async Task<List<MaterialRequestDto>> GetMyRequestsAsync(int userId) =>
+            (await _requests.GetAllAsync())
+                .Where(r => r.RequestedByUserID == userId)
+                .ToList();
+
+        public async Task<(MaterialRequestDto? Request, string? Error)> CancelRequestAsync(
+            int userId, int requestId)
+        {
+            // Who may withdraw what is the request module's own rule, so it is
+            // asked rather than repeated here.
+            var result = await _requests.CancelAsync(requestId, userId);
+
+            return result.Success ? (result.Data, null) : (null, result.Error);
         }
 
         // A placement that is open and running on the given day.

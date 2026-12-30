@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -122,6 +122,72 @@ namespace Backend.Controllers
             if (transaction is not null) await transaction.CommitAsync();
 
             return Ok(phases);
+        }
+
+        // GET: /api/field/request-options/5
+        [HttpGet("request-options/{projectId}")]
+        [RequirePermission("Field", "View")]
+        public async Task<IActionResult> RequestOptions(int projectId)
+        {
+            var options = await _service.GetRequestOptionsAsync(User.UserId(), projectId);
+
+            return options is null
+                ? NotFound(new { message = "Site not found." })
+                : Ok(options);
+        }
+
+        // POST: /api/field/material-request/5
+        [HttpPost("material-request/{projectId}")]
+        [RequirePermission("Field", "Manage")]
+        public async Task<IActionResult> CreateRequest(
+            int projectId, [FromBody] CreateMaterialRequestDto dto)
+        {
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
+            var (request, error) = await _service.CreateRequestAsync(
+                User.UserId(), User.FullName(), projectId, dto);
+
+            if (request is null && error is null)
+                return NotFound(new { message = "Site not found." });
+
+            if (request is null)
+                return BadRequest(new { message = error });
+
+            await RecordAsync("Created",
+                $"Requested {request.Quantity:0.##} {request.Unit} of {request.MaterialName} " +
+                $"from the field for {request.ProjectTitle}",
+                request.RequestID, request.MaterialName);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
+            return StatusCode(201, request);
+        }
+
+        // GET: /api/field/my-requests
+        [HttpGet("my-requests")]
+        [RequirePermission("Field", "View")]
+        public async Task<IActionResult> MyRequests() =>
+            Ok(await _service.GetMyRequestsAsync(User.UserId()));
+
+        // DELETE: /api/field/material-request/5
+        [HttpDelete("material-request/{id}")]
+        [RequirePermission("Field", "Manage")]
+        public async Task<IActionResult> CancelRequest(int id)
+        {
+            await using var transaction = await _audit.BeginIfNeededAsync();
+
+            var (request, error) = await _service.CancelRequestAsync(User.UserId(), id);
+            if (request is null)
+                return BadRequest(new { message = error });
+
+            await RecordAsync("Deleted",
+                $"Withdrew the request for {request.Quantity:0.##} {request.Unit} of " +
+                $"{request.MaterialName} on {request.ProjectTitle}",
+                id, request.MaterialName);
+
+            if (transaction is not null) await transaction.CommitAsync();
+
+            return Ok(new { message = "Request withdrawn." });
         }
 
         // Everything this controller records happened on site, which is why

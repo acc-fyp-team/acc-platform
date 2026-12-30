@@ -1,4 +1,4 @@
-namespace Backend.Models.DTOs
+﻿namespace Backend.Models.DTOs
 {
     // What a site engineer sees when they open the portal.
     public class FieldSiteDto
@@ -33,6 +33,26 @@ namespace Backend.Models.DTOs
 
         // Their own requests for this site that are still waiting.
         public int PendingRequests { get; set; }
+    }
+
+    // What a request can be raised against on this site.
+    public class FieldRequestOptionsDto
+    {
+        public List<FieldMaterialDto> Materials { get; set; } = [];
+        public List<FieldPhaseDto> Phases { get; set; } = [];
+    }
+
+    public class FieldMaterialDto
+    {
+        public int MaterialID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Unit { get; set; } = string.Empty;
+    }
+
+    public class FieldPhaseDto
+    {
+        public int PhaseID { get; set; }
+        public string Name { get; set; } = string.Empty;
     }
 
     // One phase's progress, pushed from the site.

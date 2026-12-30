@@ -1,4 +1,4 @@
-using Backend.Models.DTOs;
+﻿using Backend.Models.DTOs;
 
 namespace Backend.Services
 {
@@ -25,5 +25,13 @@ namespace Backend.Services
         Task<List<PhaseDto>?> GetPhasesAsync(int userId, int projectId);
         Task<(List<PhaseDto>? Phases, string? Error)> UpdateProgressAsync(
             int userId, int projectId, FieldProgressDto dto);
+
+        // Material asked for from their own site.
+        Task<FieldRequestOptionsDto?> GetRequestOptionsAsync(int userId, int projectId);
+        Task<(MaterialRequestDto? Request, string? Error)> CreateRequestAsync(
+            int userId, string userName, int projectId, CreateMaterialRequestDto dto);
+        Task<List<MaterialRequestDto>> GetMyRequestsAsync(int userId);
+        Task<(MaterialRequestDto? Request, string? Error)> CancelRequestAsync(
+            int userId, int requestId);
     }
 }
