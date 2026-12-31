@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Info } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { errorMessage } from '../lib/api'
 
-// What the portal offers, said once on the way in.
+// What the platform is for, said once on the way in.
 const POINTS = [
-  'Role-based dashboards for Admin, Manager, and Site Engineer',
-  'Secure authentication with encrypted password storage',
-  'Profile management with approval-based change requests',
+  'Material and labour proved with a photo and GPS, locked into an audit trail nobody can edit',
+  'AI that answers from your own data, predicts cost overruns and drafts the routine work',
+  'Role-based access across web, mobile and a read-only portal for every client',
 ]
 
 export default function LoginPage() {
@@ -21,7 +21,6 @@ export default function LoginPage() {
   const [keepSignedIn, setKeepSignedIn] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
-  const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   // A wrong password is easy to miss when only the text changes, so the form
@@ -37,7 +36,6 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
-    setNote(null)
     setBusy(true)
 
     try {
@@ -112,16 +110,6 @@ export default function LoginPage() {
               </div>
             )}
 
-            {note && !error && (
-              <div
-                role="status"
-                className="mb-4 flex items-center gap-2.5 rounded-[10px] border border-info/35 bg-info/10 px-3.5 py-[11px] text-[13px] text-info sm:mb-[22px] sm:px-[18px] sm:py-3.5 sm:text-sm"
-              >
-                <Info size={18} className="shrink-0" />
-                <span>{note}</span>
-              </div>
-            )}
-
             <div className="mb-[13px] sm:mb-5">
               <label
                 htmlFor="username"
@@ -181,15 +169,8 @@ export default function LoginPage() {
                 <span>Remember me</span>
               </label>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setNote(
-                    'Ask an administrator to reset your password from the Users screen.',
-                  )
-                }
-                className="font-semibold text-brand hover:underline"
-              >
+              {/* The reset flow is not built yet, so this does nothing today. */}
+              <button type="button" className="font-semibold text-brand hover:underline">
                 Forgot password?
               </button>
             </div>
@@ -202,6 +183,11 @@ export default function LoginPage() {
               <span>{busy ? 'Signing in...' : 'Sign in to dashboard'}</span>
               {!busy && <ArrowRight size={18} strokeWidth={2.5} />}
             </button>
+            <div className="mt-7 border-t border-[#EEE] pt-6 text-center text-[12.5px] text-muted sm:text-[13.5px]">
+              <Link to="/" className="font-semibold text-brand hover:underline">
+                &larr; Back to website
+              </Link>
+            </div>
           </form>
         </div>
       </div>
