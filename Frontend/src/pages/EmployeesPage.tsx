@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   MapPin,
   Pause,
@@ -29,6 +29,7 @@ import {
   type StatCard,
   type Toast,
 } from '../components/ListUI'
+import Pagination, { usePagination } from '../components/Pagination'
 import { api, errorMessage } from '../lib/api'
 
 type Employee = {
@@ -142,6 +143,11 @@ export default function EmployeesPage() {
     list.sort((a, b) => (a.status === 'Active' ? 0 : 1) - (b.status === 'Active' ? 0 : 1))
     return list
   }, [employees, statusFilter, designationFilter, search])
+
+  const paging = usePagination(filtered, {
+    resetKey: `${search}|${designationFilter}|${statusFilter}`,
+    getId: (e) => e.employeeID,
+  })
 
   function openAdd() {
     setEditingId(null)
@@ -259,7 +265,7 @@ export default function EmployeesPage() {
   ]
 
   return (
-    <AppLayout title="Employees">
+    <AppLayout title="Employee Management">
       <StatCards
         cards={statCards}
         active={statusFilter}
@@ -323,7 +329,7 @@ export default function EmployeesPage() {
         />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {filtered.map((e) => {
+          {paging.pageItems.map((e) => {
             const isActive = e.status === 'Active'
 
             return (
@@ -369,9 +375,7 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
-        <p className="mt-4 text-sm text-subtle">{filtered.length} employee(s)</p>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...paging} label="employees" />}
 
       {/* Detail */}
       {detail && (
