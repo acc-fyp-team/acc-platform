@@ -1,6 +1,7 @@
 ﻿using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Services
 {
@@ -134,7 +135,20 @@ namespace Backend.Services
                     null);
 
             _materials.Remove(material);
-            await _materials.SaveAsync();
+
+            try
+            {
+                await _materials.SaveAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // The database refuses to leave a purchase order line pointing
+                // at nothing. The order is the record of what was asked for,
+                // so the material stays and is marked inactive instead.
+                return new MaterialResult(false, 400,
+                    "This material is on a purchase order and cannot be deleted. " +
+                    "Mark it inactive instead.", null);
+            }
 
             return new MaterialResult(true, 200, null, null);
         }
