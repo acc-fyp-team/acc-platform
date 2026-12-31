@@ -1,4 +1,4 @@
-﻿using Backend.Auth;
+using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -55,6 +55,20 @@ namespace Backend.Controllers
                 return NotFound(new { message = "Request not found." });
 
             return Ok(new { message = "Request deleted." });
+        }
+
+        // DELETE: /api/approvals  = clear the whole list
+        [HttpDelete]
+        [RequirePermission("Approvals", "Delete")]
+        public async Task<IActionResult> DeleteAll()
+        {
+            var (removed, _) = await _service.DeleteAllAsync(
+                User.UserId(), User.FullName(), User.RoleName());
+
+            if (removed == 0)
+                return Ok(new { message = "There was nothing to delete." });
+
+            return Ok(new { message = $"{removed} request(s) deleted." });
         }
     }
 }

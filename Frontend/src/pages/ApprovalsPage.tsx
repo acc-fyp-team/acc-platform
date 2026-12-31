@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronRight, ClipboardCheck, Trash2, X } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import {
@@ -11,6 +11,8 @@ import {
   formatDateTime,
   type Toast,
 } from '../components/ListUI'
+import Pagination, { usePagination } from '../components/Pagination'
+import { usePermissions } from '../auth/PermissionContext'
 import { api, errorMessage } from '../lib/api'
 
 type ApprovalRequest = {
@@ -52,6 +54,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 export default function ApprovalsPage() {
+  const { can } = usePermissions()
   const [requests, setRequests] = useState<ApprovalRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [listError, setListError] = useState<string | null>(null)
@@ -60,6 +63,7 @@ export default function ApprovalsPage() {
   const [detail, setDetail] = useState<ApprovalRequest | null>(null)
   const [reason, setReason] = useState('')
   const [confirmDelete, setConfirmDelete] = useState<ApprovalRequest | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const [toast, setToast] = useState<Toast | null>(null)
@@ -147,15 +151,53 @@ export default function ApprovalsPage() {
     }
   }
 
+  async function handleClearAll() {
+    if (busy) return
+    setBusy(true)
+    try {
+      const { data } = await api.delete<{ message: string }>('/api/approvals')
+      showToast(data.message, 'error')
+      setConfirmClear(false)
+      setDetail(null)
+      load(true)
+    } catch (err) {
+      showToast(errorMessage(err, 'Could not delete the requests.'), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const tabs: Tab[] = ['Pending', 'Approved', 'Rejected', 'All']
+
+  // Switching tab goes back to page one.
+  const paging = usePagination(filtered, {
+    resetKey: tab,
+    getId: (r) => r.pendingActionID,
+  })
+
+  // How many of the requests about to go are still undecided, so the warning
+  // can say so rather than leaving it to be discovered afterwards.
+  const stillPending = requests.filter((r) => r.status === 'Pending').length
 
   return (
     <AppLayout title="Approvals">
-      <div className="mb-5">
-        <h2 className="font-heading text-lg font-semibold text-ink">Approval Requests</h2>
-        <p className="mt-1 text-sm text-muted">
-          Review and resolve action requests from your team.
-        </p>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-lg font-semibold text-ink">Approval Requests</h2>
+          <p className="mt-1 text-sm text-muted">
+            Review and resolve action requests from your team.
+          </p>
+        </div>
+
+        {requests.length > 0 && can('Approvals', 'Delete') && (
+          <button
+            onClick={() => setConfirmClear(true)}
+            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-error/30 bg-error/8 px-4 py-2.5 text-sm font-semibold text-error transition hover:bg-error hover:text-white"
+          >
+            <Trash2 size={16} />
+            Delete All
+          </button>
+        )}
       </div>
 
       {/* Tabs */}
@@ -193,7 +235,7 @@ export default function ApprovalsPage() {
         />
       ) : (
         <div className="flex flex-col gap-3">
-          {filtered.map((r) => (
+          {paging.pageItems.map((r) => (
             <div
               key={r.pendingActionID}
               onClick={() => openDetail(r)}
@@ -228,9 +270,7 @@ export default function ApprovalsPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
-        <p className="mt-4 text-sm text-subtle">{filtered.length} request(s)</p>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...paging} label="requests" />}
 
       {/* Detail */}
       {detail && (
@@ -306,6 +346,21 @@ export default function ApprovalsPage() {
             )}
           </div>
         </Overlay>
+      )}
+
+      {confirmClear && (
+        <ConfirmDelete
+          question="Delete all requests?"
+          name={`All ${requests.length} request(s)`}
+          note={
+            stillPending > 0
+              ? `will be removed, including ${stillPending} still waiting on a decision. The records they referred to are not affected.`
+              : 'will be removed from this list. The records they referred to are not affected.'
+          }
+          busy={busy}
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={handleClearAll}
+        />
       )}
 
       {confirmDelete && (

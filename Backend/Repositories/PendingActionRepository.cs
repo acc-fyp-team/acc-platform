@@ -44,6 +44,9 @@ namespace Backend.Repositories
             return true;
         }
 
+        // One DELETE statement rather than loading every row to remove it.
+        public Task<int> DeleteAllAsync() => _db.PendingActions.ExecuteDeleteAsync();
+
         public Task SaveAsync() => _db.SaveChangesAsync();
 
         public Task<IDbContextTransaction> BeginTransactionAsync() =>

@@ -1,4 +1,4 @@
-﻿using Backend.Models.DTOs;
+using Backend.Models.DTOs;
 using Backend.Models.Entities;
 using Backend.Repositories;
 
@@ -148,6 +148,32 @@ namespace Backend.Services
         }
 
         public Task<bool> DeleteAsync(int id) => _requests.DeleteAsync(id);
+
+        // Clearing the list throws away requests nobody has decided on yet, so
+        // unlike a single delete this one is written to the audit trail: the
+        // count is the only record left afterwards.
+        public async Task<(int Removed, int WerePending)> DeleteAllAsync(
+            int userId,
+            string userName,
+            string userRole)
+        {
+            var werePending = await _requests.GetPendingCountAsync();
+            var removed = await _requests.DeleteAllAsync();
+
+            if (removed > 0)
+            {
+                var pendingNote = werePending > 0
+                    ? $", {werePending} still awaiting a decision"
+                    : "";
+
+                await _audit.RecordAsync(
+                    "Delete", "Approvals",
+                    $"Cleared the approval list ({removed} request(s){pendingNote})",
+                    userId, userName, userRole);
+            }
+
+            return (removed, werePending);
+        }
 
         // Carries out an approved request. Returns null when it worked, or the
         // reason it could not be done. The record is deleted through its own
