@@ -14,6 +14,7 @@ namespace Backend.Services
         private readonly IMaterialService _materials;
         private readonly ISupplierService _suppliers;
         private readonly IAssignmentService _assignments;
+        private readonly IPurchaseOrderService _purchaseOrders;
         private readonly IAuditService _audit;
 
         public PendingActionService(
@@ -24,6 +25,7 @@ namespace Backend.Services
             IMaterialService materials,
             ISupplierService suppliers,
             IAssignmentService assignments,
+            IPurchaseOrderService purchaseOrders,
             IAuditService audit)
         {
             _requests = requests;
@@ -33,6 +35,7 @@ namespace Backend.Services
             _materials = materials;
             _suppliers = suppliers;
             _assignments = assignments;
+            _purchaseOrders = purchaseOrders;
             _audit = audit;
         }
 
@@ -187,6 +190,11 @@ namespace Backend.Services
                 case "Assignments":
                 {
                     var result = await _assignments.DeleteAsync(request.TargetID);
+                    return result.Success ? null : result.Error ?? gone;
+                }
+                case "PurchaseOrders":
+                {
+                    var result = await _purchaseOrders.DeleteAsync(request.TargetID);
                     return result.Success ? null : result.Error ?? gone;
                 }
                 default:
