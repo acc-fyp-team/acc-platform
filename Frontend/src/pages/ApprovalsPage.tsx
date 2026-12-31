@@ -183,7 +183,7 @@ export default function ApprovalsPage() {
     <AppLayout title="Approvals">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-heading text-lg font-semibold text-ink">Approval Requests</h2>
+          <h2 className="font-heading text-xl font-bold text-ink">Approval Requests</h2>
           <p className="mt-1 text-sm text-muted">
             Review and resolve action requests from your team.
           </p>
@@ -192,7 +192,7 @@ export default function ApprovalsPage() {
         {requests.length > 0 && can('Approvals', 'Delete') && (
           <button
             onClick={() => setConfirmClear(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-[10px] border border-error/30 bg-error/8 px-4 py-2.5 text-sm font-semibold text-error transition hover:bg-error hover:text-white"
+            className="inline-flex shrink-0 items-center gap-[7px] rounded-[10px] border border-error/30 bg-card px-4 py-2.5 text-[13.5px] font-semibold text-error transition hover:bg-error/10"
           >
             <Trash2 size={16} />
             Delete All
