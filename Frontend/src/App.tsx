@@ -15,6 +15,7 @@ import MaterialsPage from './pages/MaterialsPage'
 import MaterialHistoryPage from './pages/MaterialHistoryPage'
 import MaterialRequestsPage from './pages/MaterialRequestsPage'
 import SuppliersPage from './pages/SuppliersPage'
+import PurchaseOrdersPage from './pages/PurchaseOrdersPage'
 import AssignmentsPage from './pages/AssignmentsPage'
 import FieldViewPage from './pages/FieldViewPage'
 import AttendancePage from './pages/AttendancePage'
@@ -149,6 +150,15 @@ export default function App() {
         element={
           <ProtectedRoute module="Suppliers">
             <SuppliersPage />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/purchase-orders"
+        element={
+          <ProtectedRoute module="PurchaseOrders">
+            <PurchaseOrdersPage />
           </ProtectedRoute>
         }
       />

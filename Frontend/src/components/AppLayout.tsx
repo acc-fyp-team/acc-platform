@@ -62,6 +62,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
       { label: 'Materials', icon: Package, to: '/materials', module: 'Materials' },
       { label: 'Material Requests', icon: Inbox, to: '/material-requests', module: 'MaterialRequests' },
       { label: 'Suppliers', icon: Truck, to: '/suppliers', module: 'Suppliers' },
+      { label: 'Purchase Orders', icon: ClipboardList, to: '/purchase-orders', module: 'PurchaseOrders' },
       { label: 'Assignments', icon: CalendarDays, to: '/assignments', module: 'Assignments' },
       { label: 'Projects', icon: Building2, to: '/projects', module: 'Projects' },
     ],
