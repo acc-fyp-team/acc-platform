@@ -36,6 +36,12 @@
   --acc-info: #2E90FA;
   --acc-purple: #7C4DFF;
 
+  /* The sign-in page is a fixed design rather than a themed one, so these
+     three stay the same in both themes and are not repeated below. */
+  --acc-site-cream: #F4EFCA;
+  --acc-site-charcoal: #1A1A1A;
+  --acc-site-brown: #1F1410;
+
   color-scheme: light;
 }
 
@@ -76,6 +82,10 @@
   --color-line: var(--acc-line);
   --color-line-strong: var(--acc-line-strong);
   --color-panel: var(--acc-panel);
+
+  --color-site-cream: var(--acc-site-cream);
+  --color-site-charcoal: var(--acc-site-charcoal);
+  --color-site-brown: var(--acc-site-brown);
 
   --color-ink: var(--acc-ink);
   --color-muted: var(--acc-muted);
@@ -135,4 +145,20 @@ h1, h2, h3, h4, h5, h6 {
    visible from the start on a touch screen. */
 @media (hover: none) {
   .acc-hover-only { opacity: 1 !important; }
+}
+
+/* The sign-in form moves when a sign-in is refused: a changed line of text on
+   its own is easy to miss. */
+@keyframes acc-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.acc-shake {
+  animation: acc-shake 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-shake { animation: none; }
 }
