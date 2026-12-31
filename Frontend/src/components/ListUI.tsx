@@ -276,7 +276,7 @@ export function Badge({
   if (gold) return <span className={`${base} acc-badge-gold`}>{children}</span>
 
   const tones = {
-    success: 'bg-success/12 text-success',
+    success: 'bg-success/12 text-success-strong',
     error: 'bg-error/10 text-error',
     warn: 'bg-warning/12 text-warning',
     info: 'bg-info/12 text-info',
