@@ -35,6 +35,7 @@ import {
   type StatCard,
   type Toast,
 } from '../components/ListUI'
+import Pagination, { usePagination } from '../components/Pagination'
 import { api, errorMessage } from '../lib/api'
 
 type Supplier = {
@@ -136,6 +137,11 @@ export default function SuppliersPage() {
     return list
   }, [suppliers, statusFilter, search])
 
+  const paging = usePagination(filtered, {
+    resetKey: `${search}|${statusFilter}`,
+    getId: (s) => s.supplierID,
+  })
+
   function openAdd() {
     setEditingId(null)
     setForm(BLANK)
@@ -214,7 +220,7 @@ export default function SuppliersPage() {
   ]
 
   return (
-    <AppLayout title="Suppliers">
+    <AppLayout title="Supplier Management">
       <StatCards
         cards={statCards}
         active={statusFilter}
@@ -287,7 +293,7 @@ export default function SuppliersPage() {
         />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {filtered.map((s) => {
+          {paging.pageItems.map((s) => {
             const isActive = s.status === 'Active'
 
             return (
@@ -319,7 +325,7 @@ export default function SuppliersPage() {
                 <h4 className="mb-2.5 font-heading text-[17px] font-bold text-ink">{s.name}</h4>
 
                 <div className="mb-4 flex flex-wrap justify-center gap-1.5">
-                  {s.supplies && <Badge tone="purple">{s.supplies}</Badge>}
+                  {s.supplies && <Badge>{s.supplies}</Badge>}
                   {!isActive && <Badge tone="error">Inactive</Badge>}
                 </div>
 
@@ -338,9 +344,7 @@ export default function SuppliersPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
-        <p className="mt-4 text-sm text-subtle">{filtered.length} supplier(s)</p>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...paging} label="suppliers" />}
 
       {/* Detail */}
       {detail && (
@@ -356,7 +360,7 @@ export default function SuppliersPage() {
               <h3 className="mb-2 font-heading text-xl font-bold text-ink">{detail.name}</h3>
 
               <div className="flex flex-wrap justify-center gap-1.5">
-                {detail.supplies && <Badge tone="purple">{detail.supplies}</Badge>}
+                {detail.supplies && <Badge>{detail.supplies}</Badge>}
                 <Badge tone={detail.status === 'Active' ? 'success' : 'error'}>
                   {detail.status}
                 </Badge>
