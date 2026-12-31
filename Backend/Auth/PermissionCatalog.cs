@@ -32,6 +32,9 @@
                 new("Materials",   "Materials",          new[] { "View", "Add", "Edit", "Manage", "Delete" }, OnlyDelete),
                 new("Projects",    "Projects",           new[] { "View", "Add", "Edit", "Manage", "Delete" }, OnlyDelete),
                 new("Suppliers",   "Suppliers",          new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
+                // Receive is its own action: writing an order and taking the
+                // material in are different jobs, and often different people.
+                new("PurchaseOrders","Purchase Orders",   new[] { "View", "Add", "Edit", "Receive", "Delete" }, OnlyDelete),
                 // One-off project costs (plot, transfer, taxes, possession), shown on a project's page.
                 new("Expenses",    "Project Expenses",   new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),
                 new("Assignments", "Assignments",        new[] { "View", "Add", "Edit", "Delete" },           OnlyDelete),

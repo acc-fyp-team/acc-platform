@@ -25,6 +25,8 @@ namespace Backend.Data
         public DbSet<Supplier> Suppliers => Set<Supplier>();
         public DbSet<Assignment> Assignments => Set<Assignment>();
         public DbSet<Attendance> Attendances => Set<Attendance>();
+        public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+        public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -192,6 +194,39 @@ namespace Backend.Data
             modelBuilder.Entity<Attendance>()
                 .HasIndex(a => new { a.AssignmentID, a.Date })
                 .IsUnique();
+
+            // Two orders must never share a number; people refer to them by it.
+            modelBuilder.Entity<PurchaseOrder>()
+                .HasIndex(o => o.PONumber)
+                .IsUnique();
+
+            // The supplier may go, the order stays readable by the name kept
+            // on it.
+            modelBuilder.Entity<PurchaseOrder>()
+                .HasOne(o => o.Supplier)
+                .WithMany()
+                .HasForeignKey(o => o.SupplierID)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Lines belong to their order and go with it.
+            modelBuilder.Entity<PurchaseOrderItem>()
+                .HasOne(i => i.PurchaseOrder)
+                .WithMany(o => o.Items)
+                .HasForeignKey(i => i.PurchaseOrderID)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // A material that has been ordered cannot be deleted out from
+            // under the order. The material service turns this into a
+            // readable message.
+            modelBuilder.Entity<PurchaseOrderItem>()
+                .HasOne(i => i.Material)
+                .WithMany()
+                .HasForeignKey(i => i.MaterialID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // The list opens on what is still outstanding.
+            modelBuilder.Entity<PurchaseOrder>()
+                .HasIndex(o => o.Status);
         }
     }
 }
