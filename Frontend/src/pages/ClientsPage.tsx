@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   MapPin,
   Pause,
@@ -29,6 +29,7 @@ import {
   type StatCard,
   type Toast,
 } from '../components/ListUI'
+import Pagination, { usePagination } from '../components/Pagination'
 import { api, errorMessage } from '../lib/api'
 
 type Client = {
@@ -131,6 +132,12 @@ export default function ClientsPage() {
     list.sort((a, b) => (a.status === 'Active' ? 0 : 1) - (b.status === 'Active' ? 0 : 1))
     return list
   }, [clients, statusFilter, typeFilter, search])
+
+  // A filter change goes back to page one; a plain reload stays put.
+  const paging = usePagination(filtered, {
+    resetKey: `${search}|${typeFilter}|${statusFilter}`,
+    getId: (c) => c.clientID,
+  })
 
   function openAdd() {
     setEditingId(null)
@@ -241,7 +248,7 @@ export default function ClientsPage() {
   ]
 
   return (
-    <AppLayout title="Clients">
+    <AppLayout title="Client Management">
       <StatCards
         cards={statCards}
         active={statusFilter}
@@ -302,7 +309,7 @@ export default function ClientsPage() {
         />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {filtered.map((c) => {
+          {paging.pageItems.map((c) => {
             const isActive = c.status === 'Active'
             const internal = c.clientType === 'Internal'
 
@@ -332,8 +339,8 @@ export default function ClientsPage() {
                   className={[
                     'mx-auto mb-3.5 flex h-[72px] w-[72px] items-center justify-center rounded-full text-[28px] font-bold text-white',
                     internal
-                      ? 'bg-gradient-to-br from-purple to-[#5A2FD6]'
-                      : 'bg-gradient-to-br from-brand to-brand-dark',
+                      ? 'bg-gradient-to-br from-brand to-brand-dark'
+                      : 'bg-gradient-to-br from-success to-[#0E9456]',
                   ].join(' ')}
                 >
                   {initial(c.fullName)}
@@ -342,7 +349,7 @@ export default function ClientsPage() {
                 <h4 className="mb-2.5 font-heading text-[17px] font-bold text-ink">{c.fullName}</h4>
 
                 <div className="mb-4 flex flex-wrap justify-center gap-1.5">
-                  <Badge tone={internal ? 'purple' : undefined}>{c.clientType}</Badge>
+                  <Badge tone={internal ? undefined : 'success'}>{c.clientType}</Badge>
                   {!isActive && <Badge tone="error">Inactive</Badge>}
                 </div>
 
@@ -356,9 +363,7 @@ export default function ClientsPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
-        <p className="mt-4 text-sm text-subtle">{filtered.length} client(s)</p>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...paging} label="clients" />}
 
       {/* Detail */}
       {detail && (
@@ -371,8 +376,8 @@ export default function ClientsPage() {
                 className={[
                   'mx-auto mb-3.5 flex h-[84px] w-[84px] items-center justify-center rounded-full text-[32px] font-bold text-white',
                   detail.clientType === 'Internal'
-                    ? 'bg-gradient-to-br from-purple to-[#5A2FD6]'
-                    : 'bg-gradient-to-br from-brand to-brand-dark',
+                    ? 'bg-gradient-to-br from-brand to-brand-dark'
+                    : 'bg-gradient-to-br from-success to-[#0E9456]',
                 ].join(' ')}
               >
                 {initial(detail.fullName)}
@@ -381,7 +386,7 @@ export default function ClientsPage() {
                 {detail.fullName}
               </h3>
               <div className="flex flex-wrap justify-center gap-1.5">
-                <Badge tone={detail.clientType === 'Internal' ? 'purple' : undefined}>
+                <Badge tone={detail.clientType === 'Internal' ? undefined : 'success'}>
                   {detail.clientType}
                 </Badge>
                 <Badge tone={detail.status === 'Active' ? 'success' : 'error'}>
