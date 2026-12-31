@@ -31,6 +31,7 @@ import {
   type Toast,
 } from '../components/ListUI'
 import { useAuth } from '../auth/AuthContext'
+import Pagination, { usePagination } from '../components/Pagination'
 import { api, errorMessage } from '../lib/api'
 
 type StatusFilter = 'All' | 'Active' | 'Inactive'
@@ -128,6 +129,12 @@ export default function UsersPage() {
 
     return list
   }, [users, statusFilter, roleFilter, search, myId])
+
+  // A filter change goes back to page one; a plain reload stays put.
+  const paging = usePagination(filtered, {
+    resetKey: `${search}|${roleFilter}|${statusFilter}`,
+    getId: (u) => u.userID,
+  })
 
   async function handleToggleStatus(u: UserRecord) {
     if (busy) return
@@ -280,7 +287,7 @@ export default function UsersPage() {
         />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-          {filtered.map((u) => (
+          {paging.pageItems.map((u) => (
             <div
               key={u.userID}
               onClick={() => setDetailUser(u)}
@@ -330,9 +337,7 @@ export default function UsersPage() {
         </div>
       )}
 
-      {!loading && filtered.length > 0 && (
-        <p className="mt-4 text-sm text-subtle">{filtered.length} user(s)</p>
-      )}
+      {!loading && filtered.length > 0 && <Pagination {...paging} label="users" />}
 
       {/* Detail */}
       {detailUser && (
