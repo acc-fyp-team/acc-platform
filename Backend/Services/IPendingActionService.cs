@@ -1,4 +1,4 @@
-﻿using Backend.Models.DTOs;
+using Backend.Models.DTOs;
 
 namespace Backend.Services
 {
@@ -31,5 +31,12 @@ namespace Backend.Services
             string resolverRole);
 
         Task<bool> DeleteAsync(int id);
+
+        // Clears the list. Returns how many were removed and how many of those
+        // were still waiting on a decision.
+        Task<(int Removed, int WerePending)> DeleteAllAsync(
+            int userId,
+            string userName,
+            string userRole);
     }
 }

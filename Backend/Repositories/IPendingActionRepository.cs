@@ -15,6 +15,10 @@ namespace Backend.Repositories
         Task<int> GetPendingCountAsync();
         Task AddAsync(PendingAction action);
         Task<bool> DeleteAsync(int id);
+
+        // Clears the whole list in one statement and answers how many went, so
+        // the audit entry can say it.
+        Task<int> DeleteAllAsync();
         Task SaveAsync();
 
         // Approving a request both removes the record and marks the request
