@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -62,8 +62,9 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            await RecordAsync("Created", Summary("Placed", result.Data!),
-                result.Data.AssignmentID, result.Data.EmployeeName);
+            var created = result.Data!;
+            await RecordAsync("Created", Summary("Placed", created),
+                created.AssignmentID, created.EmployeeName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -81,8 +82,9 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            await RecordAsync("Updated", Summary("Updated the placement of", result.Data!),
-                id, result.Data.EmployeeName);
+            var updated = result.Data!;
+            await RecordAsync("Updated", Summary("Updated the placement of", updated),
+                id, updated.EmployeeName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -100,9 +102,10 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
+            var ended = result.Data!;
             await RecordAsync("Updated",
-                $"Ended {result.Data!.EmployeeName}'s placement on {result.Data.ProjectTitle}",
-                id, result.Data.EmployeeName);
+                $"Ended {ended.EmployeeName}'s placement on {ended.ProjectTitle}",
+                id, ended.EmployeeName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
