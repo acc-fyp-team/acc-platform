@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CalendarDays, MapPin } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import { EmptyState } from '../components/ListUI'
+import { SkeletonCards } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type ProjectCard = {
@@ -65,7 +66,7 @@ export default function AttendancePage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonCards />
       ) : cards.length === 0 ? (
         <EmptyState
           Icon={CalendarDays}

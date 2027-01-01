@@ -36,6 +36,7 @@ import {
   type Toast,
 } from '../components/ListUI'
 import Pagination, { usePagination } from '../components/Pagination'
+import { SkeletonCards } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type Supplier = {
@@ -280,7 +281,7 @@ export default function SuppliersPage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonCards />
       ) : filtered.length === 0 ? (
         <EmptyState
           Icon={Truck}

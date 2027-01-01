@@ -13,6 +13,7 @@ import {
 } from '../components/ListUI'
 import Pagination, { usePagination } from '../components/Pagination'
 import { usePermissions } from '../auth/PermissionContext'
+import { SkeletonRows } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type ApprovalRequest = {
@@ -226,7 +227,7 @@ export default function ApprovalsPage() {
 
       {/* List */}
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonRows />
       ) : filtered.length === 0 ? (
         <EmptyState
           Icon={ClipboardCheck}

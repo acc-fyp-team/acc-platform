@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   Building2,
   CalendarDays,
@@ -25,6 +25,7 @@ import {
   type StatCard,
   type Toast,
 } from '../components/ListUI'
+import { SkeletonCards } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type Assignment = {
@@ -313,7 +314,7 @@ export default function AssignmentsPage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonCards />
       ) : filtered.length === 0 ? (
         <EmptyState
           Icon={CalendarDays}

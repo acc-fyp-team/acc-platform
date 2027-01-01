@@ -13,6 +13,7 @@ import {
   moneyShort,
   type Toast,
 } from '../components/ListUI'
+import { SkeletonRows } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type Item = {
@@ -349,7 +350,7 @@ export default function PurchaseOrdersPage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonRows />
       ) : visible.length === 0 ? (
         <EmptyState
           Icon={ClipboardList}

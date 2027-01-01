@@ -10,6 +10,7 @@ import {
   inputClass,
   type Toast,
 } from '../components/ListUI'
+import { SkeletonRows } from '../components/Skeleton'
 import { api, errorMessage } from '../lib/api'
 
 type MaterialRequest = {
@@ -169,7 +170,7 @@ export default function MaterialRequestsPage() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-muted">Loading...</p>
+        <SkeletonRows />
       ) : visible.length === 0 ? (
         <EmptyState
           Icon={Inbox}
