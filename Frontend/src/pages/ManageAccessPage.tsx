@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, ShieldCheck } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -212,15 +212,20 @@ export default function ManageAccessPage() {
     <AppLayout title={`Access${user ? ` — ${user.fullName}` : ''}`}>
       <button
         onClick={() => navigate('/control-unit')}
-        className="mb-5 flex items-center gap-1 text-sm font-medium text-muted transition hover:text-brand"
+        className="mb-5 inline-flex items-center gap-1.5 rounded-[10px] border border-line bg-card px-4 py-[9px] text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
       >
         <ChevronLeft size={18} />
         Back to Control Unit
       </button>
 
       {/* Who this is */}
-      <div className="mb-5 flex flex-wrap items-center gap-4 rounded-[16px] border border-line bg-card px-5 py-4">
-        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-dark text-xl font-semibold text-white">
+      <div className="relative mb-[26px] flex flex-wrap items-center gap-[18px] overflow-hidden rounded-card bg-[linear-gradient(120deg,#1A1A1A_0%,#2B1A12_60%,#3A1E10_100%)] px-7 py-6 max-sm:flex-col max-sm:text-center">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_50%,rgba(246,100,53,0.22),transparent_60%)]"
+        />
+
+        <div className="relative z-[1] flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-dark text-[26px] font-bold text-white">
           {user?.profilePicture ? (
             <img
               src={user.profilePicture}
@@ -232,13 +237,13 @@ export default function ManageAccessPage() {
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <h3 className="font-heading text-base font-semibold text-ink">
+        <div className="relative z-[1] min-w-0 flex-1">
+          <h3 className="font-heading text-xl font-bold text-white">
             {user?.fullName ?? '\u00a0'}
           </h3>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-white/60 max-sm:justify-center">
             {user && (
-              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold tracking-wide text-brand uppercase">
+              <span className="rounded-full bg-brand px-3 py-[3px] text-[11px] font-bold text-white uppercase">
                 {user.role}
               </span>
             )}
@@ -247,7 +252,7 @@ export default function ManageAccessPage() {
           </div>
         </div>
 
-        <span className="text-xs text-subtle">
+        <span className="relative z-[1] text-[12.5px] text-white/55">
           {saving ? 'Saving...' : 'Changes save instantly'}
         </span>
       </div>
@@ -295,7 +300,7 @@ export default function ManageAccessPage() {
       ) : (
         groups.map((grp) => (
           <div key={grp.group} className="mb-7">
-            <div className="mb-3 text-[11px] font-semibold tracking-widest text-subtle uppercase">
+            <div className="mb-3.5 text-xs font-bold tracking-[1px] text-muted uppercase">
               {grp.group}
             </div>
 

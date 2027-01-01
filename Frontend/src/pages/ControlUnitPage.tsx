@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronRight, ShieldCheck } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -84,7 +84,7 @@ export default function ControlUnitPage() {
   return (
     <AppLayout title="Control Unit — Access Management">
       <div className="mb-6">
-        <h2 className="font-heading text-lg font-semibold text-ink">
+        <h2 className="font-heading text-[15px] font-bold tracking-[1px] text-muted uppercase">
           Module Access
         </h2>
         <p className="mt-1 text-sm text-muted">
@@ -99,20 +99,20 @@ export default function ControlUnitPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
-          {[0, 1, 2].map((i) => (
+        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="h-64 animate-pulse rounded-[16px] border border-line bg-card"
+              className="h-64 animate-pulse rounded-card border border-line bg-card"
             />
           ))}
         </div>
       ) : error ? null : users.length === 0 ? (
-        <div className="rounded-[16px] border border-line bg-card px-6 py-16 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-soft text-brand">
-            <ShieldCheck size={26} strokeWidth={1.5} />
+        <div className="flex flex-col items-center justify-center px-5 py-[70px] text-center">
+          <div className="mb-[18px] flex h-[72px] w-[72px] items-center justify-center rounded-card bg-page text-subtle">
+            <ShieldCheck size={34} strokeWidth={1.5} />
           </div>
-          <h3 className="font-heading text-base font-semibold text-ink">
+          <h3 className="font-heading text-lg font-bold text-ink">
             No users to manage
           </h3>
           <p className="mt-1 text-sm text-muted">
@@ -120,7 +120,7 @@ export default function ControlUnitPage() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+        <div className="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
           {users.map((u) => {
             const count = counts[u.userID] ?? 0
             const pct = totalModules
@@ -130,9 +130,9 @@ export default function ControlUnitPage() {
             return (
               <div
                 key={u.userID}
-                className="flex flex-col items-center rounded-[16px] border border-line bg-card px-5 py-6 text-center transition hover:border-line-strong hover:shadow-sm"
+                className="flex flex-col items-center rounded-card border border-line bg-card px-6 pt-7 pb-6 text-center transition hover:-translate-y-[3px] hover:shadow-lg"
               >
-                <div className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-dark text-2xl font-semibold text-white">
+                <div className="flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-brand to-brand-dark text-[30px] font-bold text-white">
                   {u.profilePicture ? (
                     <img
                       src={u.profilePicture}
@@ -144,7 +144,7 @@ export default function ControlUnitPage() {
                   )}
                 </div>
 
-                <h4 className="mt-4 font-heading text-base font-semibold text-ink">
+                <h4 className="mt-3.5 font-heading text-lg font-bold text-ink">
                   {u.fullName}
                 </h4>
 
@@ -152,21 +152,21 @@ export default function ControlUnitPage() {
                   {u.role}
                 </span>
 
-                <span className="mt-2 text-xs text-subtle">@{u.username}</span>
+                <span className="mt-1.5 text-[13.5px] text-muted">@{u.username}</span>
 
-                <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-hover">
+                <div className="mt-[18px] h-1.5 w-full overflow-hidden rounded-full bg-line">
                   <div
-                    className="h-full rounded-full bg-brand transition-[width]"
+                    className="h-full rounded-full bg-gradient-to-r from-brand to-brand-light transition-[width] duration-300"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <span className="mt-2 text-xs text-muted">
+                <span className="mt-2 text-[13px] text-muted">
                   {count} of {totalModules} modules
                 </span>
 
                 <button
                   onClick={() => navigate(`/control-unit/${u.userID}`)}
-                  className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-[10px] border border-line-strong bg-raised px-3 py-2 text-sm font-medium text-ink transition hover:border-brand hover:bg-brand-soft hover:text-brand"
+                  className="mt-[18px] flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-brand py-3 text-sm font-semibold text-white transition hover:bg-brand-dark"
                 >
                   Manage Access
                   <ChevronRight size={16} />
