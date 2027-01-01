@@ -18,6 +18,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.1.1" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
+    <!-- Pinned, not used directly: Pkcs pulls in an older Microsoft.Bcl.Cryptography
+         that the build flags as vulnerable (NU1903). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.11" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
   </ItemGroup>
 
