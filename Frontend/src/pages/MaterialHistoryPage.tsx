@@ -148,7 +148,7 @@ export default function MaterialHistoryPage() {
     {
       key: 'in',
       mark: '+',
-      tone: 'bg-success/12 text-success',
+      tone: 'bg-success/12 text-success-strong',
       value: `${qty(stats.in)} ${unit}`,
       label: 'Stock In',
       sub: 'Everything taken in',
@@ -172,7 +172,7 @@ export default function MaterialHistoryPage() {
     {
       key: 'count',
       icon: <Layers size={22} />,
-      tone: 'bg-info/12 text-info',
+      tone: 'bg-info/12 text-info-strong',
       value: String(stats.count),
       label: 'Movements',
       sub: 'Cancelled ones not counted',
@@ -282,7 +282,7 @@ export default function MaterialHistoryPage() {
                       ? 'bg-hover text-muted'
                       : isIssue
                         ? 'bg-error/10 text-error'
-                        : 'bg-success/12 text-success',
+                        : 'bg-success/12 text-success-strong',
                   ].join(' ')}
                 >
                   {isIssue ? '\u2212' : '+'}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { Inbox } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import Modal from '../components/Modal'
@@ -123,13 +123,13 @@ export default function MaterialRequestsPage() {
   }
 
   const statusTone: Record<string, string> = {
-    Pending: 'bg-warning/12 text-warning',
-    Approved: 'bg-success/12 text-success',
+    Pending: 'bg-warning/12 text-warning-strong',
+    Approved: 'bg-success/12 text-success-strong',
     Rejected: 'bg-error/10 text-error',
   }
 
   const borderTone: Record<string, string> = {
-    Pending: 'border-l-[#b7791f]',
+    Pending: 'border-l-warning-strong',
     Approved: 'border-l-success',
     Rejected: 'border-l-error',
   }

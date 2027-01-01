@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, GripVertical, Pencil, Plus, X } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
@@ -59,7 +59,7 @@ const statusTone = (status: string): 'success' | 'error' | 'warn' | undefined =>
 // The colour a phase carries down its left edge and in its badge.
 const phaseTone = (status: string) =>
   status === 'Completed'
-    ? { edge: 'border-l-success', badge: 'bg-success/12 text-success' }
+    ? { edge: 'border-l-success', badge: 'bg-success/12 text-success-strong' }
     : status === 'In Progress'
       ? { edge: 'border-l-brand', badge: 'bg-brand-soft text-brand-dark' }
       : { edge: 'border-l-subtle', badge: 'bg-hover text-muted' }

@@ -39,9 +39,9 @@ const singular = (module: string) => module.replace(/s$/, '').toLowerCase()
 function StatusBadge({ status }: { status: string }) {
   const tone =
     status === 'Pending'
-      ? 'bg-warning/12 text-warning'
+      ? 'bg-warning/12 text-warning-strong'
       : status === 'Approved'
-        ? 'bg-success/12 text-success'
+        ? 'bg-success/12 text-success-strong'
         : 'bg-error/10 text-error'
 
   return (
