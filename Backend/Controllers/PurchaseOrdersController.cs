@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -57,8 +57,9 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            await RecordAsync("Created", $"Drafted {Describe(result.Data!)}",
-                result.Data.PurchaseOrderID, result.Data.PONumber);
+            var drafted = result.Data!;
+            await RecordAsync("Created", $"Drafted {Describe(drafted)}",
+                drafted.PurchaseOrderID, drafted.PONumber);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -76,8 +77,9 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            await RecordAsync("Updated", $"Updated {Describe(result.Data!)}",
-                id, result.Data.PONumber);
+            var edited = result.Data!;
+            await RecordAsync("Updated", $"Updated {Describe(edited)}",
+                id, edited.PONumber);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -153,7 +155,8 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
-            await RecordAsync("Updated", summary(result.Data!), id, result.Data!.PONumber);
+            var moved = result.Data!;
+            await RecordAsync("Updated", summary(moved), id, moved.PONumber);
 
             if (transaction is not null) await transaction.CommitAsync();
 
