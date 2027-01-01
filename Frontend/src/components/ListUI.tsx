@@ -278,8 +278,8 @@ export function Badge({
   const tones = {
     success: 'bg-success/12 text-success-strong',
     error: 'bg-error/10 text-error',
-    warn: 'bg-warning/12 text-warning',
-    info: 'bg-info/12 text-info',
+    warn: 'bg-warning/12 text-warning-strong',
+    info: 'bg-info/12 text-info-strong',
     purple: 'bg-purple/10 text-purple',
     default: 'bg-brand-soft text-brand',
   }

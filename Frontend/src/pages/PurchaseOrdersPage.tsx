@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+﻿import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { ClipboardList, Package, Plus, Search, Trash2, X } from 'lucide-react'
 import AppLayout from '../components/AppLayout'
 import Modal from '../components/Modal'
@@ -55,7 +55,7 @@ const FILTERS: Filter[] = ['All', 'Draft', 'Sent', 'Received', 'Cancelled']
 
 const STATUS_TONE: Record<string, string> = {
   Draft: 'bg-hover text-muted',
-  Sent: 'bg-info/12 text-info',
+  Sent: 'bg-info/12 text-info-strong',
   Received: 'bg-success/12 text-success-strong',
   Cancelled: 'bg-error/10 text-error',
 }

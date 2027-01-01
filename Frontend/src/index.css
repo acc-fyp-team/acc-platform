@@ -32,6 +32,7 @@
   --acc-success-strong: #027A48;  /* a label written in green on a green pill needs a darker shade */
   --acc-warning: #F79009;
   --acc-warning-strong: #B54708;  /* a figure written in amber needs a darker shade to stay readable */
+  --acc-info-strong: #175CD3;
   --acc-error: #DC2626;
   --acc-info: #2E90FA;
   --acc-purple: #7C4DFF;
@@ -59,6 +60,7 @@
 
   --acc-success-strong: #32D583;
   --acc-warning-strong: #FDB022;  /* on a dark card the darker amber disappears, so it goes lighter */
+  --acc-info-strong: #84CAFF;
 
   --acc-ink: #E8EAED;
   --acc-muted: #9AA3B2;
@@ -95,6 +97,7 @@
   --color-success-strong: var(--acc-success-strong);
   --color-warning: var(--acc-warning);
   --color-warning-strong: var(--acc-warning-strong);
+  --color-info-strong: var(--acc-info-strong);
   --color-error: var(--acc-error);
   --color-info: var(--acc-info);
   --color-purple: var(--acc-purple);

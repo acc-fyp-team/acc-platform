@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import {
   Check,
   Pencil,
@@ -58,10 +58,10 @@ const actionIcon: Record<string, LucideIcon> = {
 }
 
 const actionTone: Record<string, string> = {
-  Created: 'bg-success/12 text-success',
-  Updated: 'bg-info/12 text-info',
+  Created: 'bg-success/12 text-success-strong',
+  Updated: 'bg-info/12 text-info-strong',
   Deleted: 'bg-error/10 text-error',
-  Approved: 'bg-success/12 text-success',
+  Approved: 'bg-success/12 text-success-strong',
   Rejected: 'bg-error/10 text-error',
   Changed: 'bg-purple/10 text-purple',
 }
