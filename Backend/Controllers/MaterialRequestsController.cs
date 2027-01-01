@@ -1,4 +1,4 @@
-using Backend.Auth;
+﻿using Backend.Auth;
 using Backend.Models.DTOs;
 using Backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -42,9 +42,10 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
+            var raised = result.Data!;
             await RecordAsync("Created",
-                $"Requested {Amount(result.Data!)} for {result.Data.ProjectTitle}",
-                result.Data.RequestID, result.Data.MaterialName);
+                $"Requested {Amount(raised)} for {raised.ProjectTitle}",
+                raised.RequestID, raised.MaterialName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -62,9 +63,10 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
+            var approved = result.Data!;
             await RecordAsync("Updated",
-                $"Approved and issued {Amount(result.Data!)} for {result.Data.ProjectTitle}",
-                id, result.Data.MaterialName);
+                $"Approved and issued {Amount(approved)} for {approved.ProjectTitle}",
+                id, approved.MaterialName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
@@ -82,9 +84,10 @@ namespace Backend.Controllers
             if (!result.Success)
                 return StatusCode(result.StatusCode, new { message = result.Error });
 
+            var rejected = result.Data!;
             await RecordAsync("Updated",
-                $"Rejected the request for {Amount(result.Data!)}",
-                id, result.Data.MaterialName);
+                $"Rejected the request for {Amount(rejected)}",
+                id, rejected.MaterialName);
 
             if (transaction is not null) await transaction.CommitAsync();
 
