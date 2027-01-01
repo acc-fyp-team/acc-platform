@@ -165,3 +165,24 @@ h1, h2, h3, h4, h5, h6 {
 @media (prefers-reduced-motion: reduce) {
   .acc-shake { animation: none; }
 }
+
+/* The shapes shown while a screen is loading. */
+@keyframes acc-skl-shine {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+.acc-skl {
+  background: linear-gradient(
+    90deg,
+    var(--color-hover) 25%,
+    var(--color-line) 45%,
+    var(--color-hover) 65%
+  );
+  background-size: 300% 100%;
+  animation: acc-skl-shine 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-skl { animation: none; background: var(--color-hover); }
+}
